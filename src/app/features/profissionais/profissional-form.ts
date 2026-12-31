@@ -46,7 +46,7 @@ import { UsuarioService } from '../../core/api/usuario.service';
           <mat-select formControlName="usuarioId">
             <mat-option [value]="null">Sem login</mat-option>
             @for (usuario of usuarios(); track usuario.id) {
-              <mat-option [value]="usuario.id">{{ usuario.nome }} ({{ usuario.email }})</mat-option>
+              <mat-option [value]="usuario.id">{{ usuario.nome }} ({{ usuario.login }})</mat-option>
             }
           </mat-select>
           <mat-hint>Opcional. Serve para o barbeiro acessar a propria agenda.</mat-hint>

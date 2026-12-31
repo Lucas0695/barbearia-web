@@ -12,7 +12,7 @@ export type CodigoTela =
 export type PapelDePessoa = 'CLIENTE' | 'FORNECEDOR';
 
 export interface LoginRequest {
-  email: string;
+  login: string;
   senha: string;
 }
 
@@ -141,7 +141,8 @@ export interface Produto {
 export interface Usuario {
   id: number;
   nome: string;
-  email: string;
+  login: string;
+  email: string | null;
   role: Papel;
   ativo: boolean;
 }

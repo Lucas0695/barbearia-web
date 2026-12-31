@@ -33,7 +33,7 @@ export class Login {
   protected readonly senhaVisivel = signal(false);
 
   protected readonly formulario = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    login: ['', [Validators.required]],
     senha: ['', [Validators.required, Validators.minLength(6)]],
   });
 
@@ -58,7 +58,7 @@ export class Login {
         error: (falha: HttpErrorResponse) => {
           this.carregando.set(false);
           const corpo = falha.error as ErroApi | null;
-          this.erro.set(corpo?.mensagem ?? 'Nao consegui entrar. Confira o e-mail e a senha.');
+          this.erro.set(corpo?.mensagem ?? 'Nao consegui entrar. Confira o login e a senha.');
         },
       });
   }

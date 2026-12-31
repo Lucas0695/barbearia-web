@@ -7,7 +7,8 @@ import { Papel, TelaPermissao, Usuario } from '../models/api.models';
 
 export interface UsuarioRequest {
   nome: string;
-  email: string;
+  login: string;
+  email: string | null;
   senha: string;
   role: Papel;
 }

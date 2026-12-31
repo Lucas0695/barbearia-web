@@ -34,7 +34,7 @@ export class Usuarios {
   private readonly aviso = inject(MatSnackBar);
   private readonly auth = inject(AuthService);
 
-  protected readonly colunas = ['nome', 'email', 'nivel', 'situacao', 'acoes'];
+  protected readonly colunas = ['nome', 'login', 'nivel', 'situacao', 'acoes'];
   protected readonly usuarios = signal<Usuario[]>([]);
   protected readonly carregando = signal(false);
 
