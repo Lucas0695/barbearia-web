@@ -19,6 +19,9 @@ export interface CompraRequest {
   frete?: number;
   desconto?: number;
   formaPagamento: FormaPagamento;
+  parcelas?: number;
+  /** Informar o vencimento e o que torna a compra a prazo. */
+  primeiroVencimento?: string | null;
   observacoes?: string | null;
   itens: ItemDaCompraRequest[];
 }

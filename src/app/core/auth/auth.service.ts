@@ -5,7 +5,8 @@ import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
-  AlterarLoginRequest, CodigoTela, ContextoResponse, Empresa, LoginRequest, LoginResponse, MeResponse,
+  AlterarLoginRequest, AlterarSenhaRequest, CodigoTela, ContextoResponse, Empresa, LoginRequest, LoginResponse,
+  MeResponse, NovaEmpresaRequest,
 } from '../models/api.models';
 
 const CHAVE_TOKEN = 'barbearia.token';
@@ -71,6 +72,17 @@ export class AuthService {
   alterarLogin(dados: AlterarLoginRequest): Observable<MeResponse> {
     return this.http.patch<MeResponse>(`${environment.apiUrl}/me/login`, dados)
       .pipe(tap((perfil) => this._perfil.set(perfil)));
+  }
+
+  /** Troca a propria senha. O token antigo morre junto, entao guarda o que volta. */
+  alterarSenha(dados: AlterarSenhaRequest): Observable<{ token: string }> {
+    return this.http.patch<{ token: string }>(`${environment.apiUrl}/me/senha`, dados)
+      .pipe(tap((resposta) => this.guardarToken(resposta.token)));
+  }
+
+  /** Somente MASTER: cadastra uma barbearia com o primeiro ADMIN dela. */
+  cadastrarEmpresa(dados: NovaEmpresaRequest): Observable<Empresa> {
+    return this.http.post<Empresa>(`${environment.apiUrl}/empresas`, dados);
   }
 
   /** Somente MASTER: lista as empresas para escolher em qual entrar. */

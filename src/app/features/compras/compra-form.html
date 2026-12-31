@@ -49,9 +49,40 @@
             <mat-option [value]="forma">{{ forma }}</mat-option>
           }
         </mat-select>
-        <mat-hint>A compra ja entra como paga no financeiro</mat-hint>
+        @if (!formulario.controls.aPrazo.value) {
+          <mat-hint>A compra ja entra como paga no financeiro</mat-hint>
+        }
       </mat-form-field>
     </div>
+
+    <mat-slide-toggle formControlName="aPrazo">Compra a prazo</mat-slide-toggle>
+
+    @if (formulario.controls.aPrazo.value) {
+      <div class="linha">
+        <mat-form-field appearance="outline">
+          <mat-label>Parcelas</mat-label>
+          <input matInput type="number" formControlName="parcelas" min="1" max="24" />
+          @if (formulario.controls.parcelas.invalid) {
+            <mat-error>De 1 a 24</mat-error>
+          } @else {
+            <mat-hint>{{ formulario.controls.parcelas.value }}x de {{ valorDaParcela() | currency: 'BRL' }}</mat-hint>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Primeiro vencimento</mat-label>
+          <input matInput [matDatepicker]="seletorVencimento" formControlName="primeiroVencimento"
+                 [min]="formulario.controls.dataCompra.value" />
+          <mat-datepicker-toggle matIconSuffix [for]="seletorVencimento" />
+          <mat-datepicker #seletorVencimento />
+          @if (formulario.controls.primeiroVencimento.invalid) {
+            <mat-error>Informe uma data a partir da compra</mat-error>
+          } @else {
+            <mat-hint>As demais vencem no mesmo dia dos meses seguintes</mat-hint>
+          }
+        </mat-form-field>
+      </div>
+    }
 
     <h3>Itens</h3>
 
@@ -125,7 +156,12 @@
 
     <p class="nota">
       Ao salvar, a mercadoria entra no estoque, o custo medio de cada produto e recalculado
-      com o frete rateado, e a conta a pagar e lancada ja quitada na data da compra.
+      com o frete rateado, e
+      @if (formulario.controls.aPrazo.value) {
+        as parcelas entram em aberto no financeiro, para voce dar baixa quando pagar.
+      } @else {
+        a conta a pagar e lancada ja quitada na data da compra.
+      }
     </p>
 
     @if (erroDaApi(); as erro) {

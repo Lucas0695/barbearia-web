@@ -12,6 +12,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { UsuarioService } from '../../core/api/usuario.service';
 import { Usuario } from '../../core/models/api.models';
 import { PermissoesForm } from './permissoes-form';
+import { RedefinirSenhaForm } from './redefinir-senha-form';
 import { UsuarioForm } from './usuario-form';
 
 /**
@@ -77,6 +78,16 @@ export class Usuarios {
       .subscribe((salvou?: boolean) => {
         if (salvou) {
           this.aviso.open('Permissoes de ' + usuario.nome + ' atualizadas', 'Fechar', { duration: 3000 });
+        }
+      });
+  }
+
+  protected redefinirSenha(usuario: Usuario): void {
+    this.dialog.open(RedefinirSenhaForm, { data: usuario, autoFocus: 'first-tabbable' })
+      .afterClosed()
+      .subscribe((trocou?: boolean) => {
+        if (trocou) {
+          this.aviso.open('Senha de ' + usuario.nome + ' trocada', 'Fechar', { duration: 4000 });
         }
       });
   }

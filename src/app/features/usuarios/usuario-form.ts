@@ -12,7 +12,7 @@ import { UsuarioRequest, UsuarioService } from '../../core/api/usuario.service';
 
 /**
  * Criacao de login para um funcionario. So criacao: o backend nao expoe edicao de
- * usuario, e trocar senha de outra pessoa seria outra conversa (de seguranca).
+ * usuario. A senha nova para quem esqueceu fica no RedefinirSenhaForm.
  */
 @Component({
   selector: 'app-usuario-form',

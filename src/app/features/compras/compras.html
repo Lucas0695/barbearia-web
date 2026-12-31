@@ -51,6 +51,9 @@
                   Nota {{ compra.numeroDocumento }} &middot;
                 }
                 {{ compra.formaPagamento }}
+                @if (compra.primeiroVencimento) {
+                  &middot; a prazo, {{ compra.parcelas }}x a partir de {{ compra.primeiroVencimento | date: 'dd/MM/yyyy' }}
+                }
                 @if (compra.lancadaPor) {
                   &middot; por {{ compra.lancadaPor }}
                 }

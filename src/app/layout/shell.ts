@@ -15,6 +15,7 @@ import { map } from 'rxjs';
 import { AuthService } from '../core/auth/auth.service';
 import { CodigoTela } from '../core/models/api.models';
 import { AlterarLoginForm } from './alterar-login-form';
+import { AlterarSenhaForm } from './alterar-senha-form';
 
 interface ItemDeMenu {
   rota: string;
@@ -110,6 +111,16 @@ export class Shell {
       .subscribe((novo?: string) => {
         if (novo) {
           this.aviso.open('Pronto. Da proxima vez, entre com ' + novo, 'Fechar', { duration: 6000 });
+        }
+      });
+  }
+
+  protected alterarSenha(): void {
+    this.dialog.open(AlterarSenhaForm, { autoFocus: 'first-tabbable' })
+      .afterClosed()
+      .subscribe((trocou?: boolean) => {
+        if (trocou) {
+          this.aviso.open('Senha alterada', 'Fechar', { duration: 4000 });
         }
       });
   }

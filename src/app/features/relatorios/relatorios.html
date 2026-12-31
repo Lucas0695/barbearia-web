@@ -343,6 +343,33 @@
           }
         </div>
       </mat-tab>
+
+      <!-- As abas abaixo so sao montadas (e so consultam a API) quando abertas. -->
+      <mat-tab label="Comissoes">
+        <ng-template matTabContent>
+          <app-relatorio-comissoes [profissionais]="profissionais()" />
+        </ng-template>
+      </mat-tab>
+
+      @if (podeVerFinanceiro) {
+        <mat-tab label="Financeiro">
+          <ng-template matTabContent><app-relatorio-financeiro /></ng-template>
+        </mat-tab>
+      }
+
+      @if (podeVerClientes) {
+        <mat-tab label="Clientes">
+          <ng-template matTabContent><app-relatorio-clientes /></ng-template>
+        </mat-tab>
+      }
+
+      @if (podeVerAgenda) {
+        <mat-tab label="Agenda">
+          <ng-template matTabContent>
+            <app-relatorio-agenda [profissionais]="profissionais()" />
+          </ng-template>
+        </mat-tab>
+      }
     </mat-tab-group>
   </mat-card-content>
 </mat-card>

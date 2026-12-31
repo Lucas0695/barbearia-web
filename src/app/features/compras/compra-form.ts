@@ -7,8 +7,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -29,10 +30,11 @@ const FORMAS: FormaPagamento[] = ['DINHEIRO', 'PIX', 'DEBITO', 'CREDITO', 'OUTRO
  */
 @Component({
   selector: 'app-compra-form',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideDataBrasileira()],
   imports: [
     CurrencyPipe, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatButtonModule, MatIconModule, MatDatepickerModule, MatTooltipModule,
+    MatSlideToggleModule,
   ],
   templateUrl: './compra-form.html',
   styleUrl: './compra-form.scss',
@@ -59,6 +61,9 @@ export class CompraForm {
     numeroDocumento: [''],
     dataCompra: [new Date()],
     formaPagamento: ['PIX' as FormaPagamento, [Validators.required]],
+    aPrazo: [false],
+    parcelas: [1, [Validators.required, Validators.min(1), Validators.max(24)]],
+    primeiroVencimento: [daquiA30Dias(), [Validators.required]],
     frete: [0],
     desconto: [0],
     observacoes: [''],
@@ -78,6 +83,15 @@ export class CompraForm {
       .subscribe({ next: (lista) => this.produtos.set(lista) });
 
     this.formulario.valueChanges.subscribe(() => this.recalcular());
+
+    // Desligados na compra a vista, para um valor invalido escondido nao travar o salvar.
+    const { aPrazo, parcelas, primeiroVencimento } = this.formulario.controls;
+    parcelas.disable();
+    primeiroVencimento.disable();
+    aPrazo.valueChanges.subscribe((ligado) => {
+      parcelas[ligado ? 'enable' : 'disable']();
+      primeiroVencimento[ligado ? 'enable' : 'disable']();
+    });
     this.recalcular();
   }
 
@@ -131,6 +145,9 @@ export class CompraForm {
       frete: Number(valores.frete) || 0,
       desconto: Number(valores.desconto) || 0,
       formaPagamento: valores.formaPagamento,
+      parcelas: valores.aPrazo ? Number(valores.parcelas) : 1,
+      primeiroVencimento: valores.aPrazo && valores.primeiroVencimento
+        ? paraDataIso(valores.primeiroVencimento) : null,
       observacoes: valores.observacoes?.trim() || null,
       itens: valores.itens.map((item: Record<string, unknown>) => ({
         produtoId: Number(item['produtoId']),
@@ -152,6 +169,12 @@ export class CompraForm {
     });
   }
 
+  /** Previa. Os centavos que sobram da divisao vao para a ultima, no backend. */
+  protected valorDaParcela(): number {
+    const parcelas = Number(this.formulario.controls.parcelas.value) || 1;
+    return Math.floor(Math.round(this.valores().total * 100) / parcelas) / 100;
+  }
+
   private novoItem() {
     return this.fb.nonNullable.group({
       produtoId: [null as number | null, [Validators.required]],
@@ -167,4 +190,10 @@ export class CompraForm {
 
     this.valores.set({ produtos, frete, desconto, total: produtos + frete - desconto });
   }
+}
+
+function daquiA30Dias(): Date {
+  const data = new Date();
+  data.setDate(data.getDate() + 30);
+  return data;
 }

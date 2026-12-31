@@ -32,7 +32,7 @@ export class Profissionais {
   private readonly aviso = inject(MatSnackBar);
   private readonly auth = inject(AuthService);
 
-  protected readonly colunas = ['nome', 'telefone', 'login', 'situacao', 'acoes'];
+  protected readonly colunas = ['nome', 'telefone', 'login', 'comissao', 'situacao', 'acoes'];
   protected readonly profissionais = signal<Profissional[]>([]);
   protected readonly carregando = signal(false);
   protected readonly incluirInativos = signal(false);

@@ -52,6 +52,27 @@ import { UsuarioService } from '../../core/api/usuario.service';
           <mat-hint>Opcional. Serve para o barbeiro acessar a propria agenda.</mat-hint>
         </mat-form-field>
 
+        <div class="lado-a-lado">
+          <mat-form-field appearance="outline">
+            <mat-label>Comissao em servicos</mat-label>
+            <input matInput type="number" formControlName="comissaoServico" min="0" max="100" step="0.01" />
+            <span matTextSuffix>%</span>
+            @if (formulario.controls.comissaoServico.invalid) {
+              <mat-error>De 0 a 100</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Comissao em produtos</mat-label>
+            <input matInput type="number" formControlName="comissaoProduto" min="0" max="100" step="0.01" />
+            <span matTextSuffix>%</span>
+            @if (formulario.controls.comissaoProduto.invalid) {
+              <mat-error>De 0 a 100</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <p class="dica">Vale para as proximas vendas. As ja lancadas mantem o percentual da epoca.</p>
+
         @if (erro()) {
           <p class="erro" role="alert">{{ erro() }}</p>
         }
@@ -69,7 +90,24 @@ import { UsuarioService } from '../../core/api/usuario.service';
       flex-direction: column;
       gap: 0.5rem;
       padding-top: 0.5rem;
-      min-width: min(26rem, 80vw);
+      min-width: min(26rem, calc(100vw - 6rem));
+    }
+
+    .lado-a-lado {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+
+      mat-form-field {
+        flex: 1 1 10rem;
+      }
+    }
+
+    .dica {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--mat-sys-on-surface-variant);
     }
 
     .erro {
@@ -95,6 +133,8 @@ export class ProfissionalForm {
     nome: [this.profissional?.nome ?? '', [Validators.required, Validators.maxLength(150)]],
     telefone: [this.profissional?.telefone ?? ''],
     usuarioId: [this.profissional?.usuarioId ?? null as number | null],
+    comissaoServico: [this.profissional?.comissaoServico ?? 0, [Validators.min(0), Validators.max(100)]],
+    comissaoProduto: [this.profissional?.comissaoProduto ?? 0, [Validators.min(0), Validators.max(100)]],
   });
 
   constructor() {
@@ -120,6 +160,9 @@ export class ProfissionalForm {
       nome: valores.nome.trim(),
       telefone: valores.telefone.trim() || null,
       usuarioId: valores.usuarioId,
+      // Campo apagado chega nulo; para quem digita, vazio quer dizer "sem comissao".
+      comissaoServico: Number(valores.comissaoServico) || 0,
+      comissaoProduto: Number(valores.comissaoProduto) || 0,
     };
 
     const requisicao = this.profissional

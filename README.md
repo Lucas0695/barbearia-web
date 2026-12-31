@@ -17,7 +17,8 @@ em relacao ao backend das Fases 1 a 8:
 - Interceptor com tratamento de 401/403, layout com menu montado pelas permissoes
 - PWA (manifest + service worker), locale pt-BR
 - Troca de contexto do MASTER
-- "Alterar meu login" no menu da conta (pede a senha atual)
+- "Alterar meu login" e "Alterar minha senha" no menu da conta (pedem a senha atual)
+- MASTER cadastra barbearia nova na propria tela de escolha
 
 ### Cadastros
 
@@ -26,9 +27,9 @@ em relacao ao backend das Fases 1 a 8:
 | **Clientes** | Busca, paginacao, aviso de telefone duplicado |
 | **Fornecedores** | Mesma tela dos clientes, com CPF/CNPJ conferido e aviso de documento ja usado |
 | **Servicos** | O 409 de nome repetido aparece no proprio formulario |
-| **Profissionais** | Vinculo opcional com o login |
+| **Profissionais** | Vinculo opcional com o login, percentual de comissao em servicos e produtos |
 | **Produtos** | Lista de reposicao e movimentacao de estoque (entrada/perda/ajuste) |
-| **Usuarios** | Criar login e matriz de permissoes por tela |
+| **Usuarios** | Criar login, matriz de permissoes por tela e senha nova para quem esqueceu |
 
 ### Operacao
 
@@ -39,8 +40,8 @@ em relacao ao backend das Fases 1 a 8:
 | **Financeiro** | Painel previsto x realizado, parcelamento, baixa e estorno |
 | **Lembretes** | Regua, previa de quem entraria na fila com a mensagem montada, historico |
 | **Auditoria** | Linha do tempo de um registro, com o antes e o depois de cada campo |
-| **Compras** | Entrada de mercadoria com frete rateado no custo, e conta a pagar automatica |
-| **Relatorios** | Cadastral de produtos e movimentacao de vendas, com exportacao CSV |
+| **Compras** | Entrada de mercadoria com frete rateado no custo, a vista ou a prazo, e contas a pagar automaticas |
+| **Relatorios** | Produtos, vendas, comissoes, financeiro, clientes e agenda, com exportacao CSV |
 | **Inicio** | Painel do dia: numeros com comparativo, agenda, grafico de faturamento e atalhos |
 
 As telas que ainda nao existem aparecem no menu marcadas como "em breve", sem link -
@@ -222,12 +223,18 @@ do frontend seria confiar no navegador para dizer quanto a barbearia gastou.
 **Escolher o produto ja preenche o custo** com o ultimo custo conhecido. Na maioria das
 compras o preco nao mudou; quando mudou, e so digitar por cima.
 
+**Compra a prazo** e uma chave no formulario: ligada, pede parcelas e primeiro vencimento, e as
+parcelas entram em aberto no Financeiro. Desligada, os dois campos ficam desabilitados, para um valor
+invalido escondido nao travar o salvar.
+
 Nao ha "editar compra" - so estornar e lancar de novo, porque editar significaria desfazer
 entrada de estoque e custo medio no meio do caminho.
 
 ## Relatorios
 
-Duas abas: o cadastral de produtos e a movimentacao de vendas. Cada aba **carrega sozinha
+Seis abas: produtos, vendas, comissoes, financeiro, clientes e agenda. As quatro ultimas sao um
+componente cada, com o filtro de periodo em comum (`filtro-de-periodo.ts`). Financeiro, clientes e
+agenda so aparecem para quem tambem tem a tela correspondente, igual ao backend. Cada aba **carrega sozinha
 na primeira vez que e aberta** - abrir a tela nao deve disparar uma consulta de um ano de
 vendas que talvez ninguem va olhar.
 
@@ -259,7 +266,7 @@ core/
   models/     - interfaces espelhando os DTOs da API
   auth/       - AuthService (sessao + permissoes), interceptor e guardas
   api/        - um service por recurso da API
-  i18n/       - traducoes do Material (paginador)
+  i18n/       - Material em portugues (paginador e data digitada)
 layout/       - casca: barra, menu lateral, conteudo
 features/     - uma pasta por tela
 environments/ - apiUrl por ambiente
@@ -278,6 +285,8 @@ do backend, senao o navegador barra as chamadas.
 - **Sintaxe nova de controle de fluxo** (`@if`, `@for`) - nada de `*ngIf`.
 - Nomes de campo dos DTOs seguem **exatamente** o JSON da API, sem traduzir. Repare que
   o `/me` usa `id` e `empresaAtual`, enquanto o login usa `usuarioId` e `empresaId`.
+- Tela com campo de data usa `provideDataBrasileira()`, **nunca** o `provideNativeDateAdapter()` do
+  Material: o nativo le data digitada no padrao americano, e 05/02 vira 2 de maio sem avisar.
 - Telefone trafega **so com digitos**; a mascara e so exibicao (`formatarTelefone`).
 
 ## Gestao de usuarios: por que fica fora do sistema de telas

@@ -57,6 +57,9 @@
               <mat-icon>lock_open</mat-icon>
             </button>
             @if (u.id !== meuId) {
+              <button mat-icon-button (click)="redefinirSenha(u)" matTooltip="Definir nova senha">
+                <mat-icon>key</mat-icon>
+              </button>
               @if (u.ativo) {
                 <button mat-icon-button (click)="inativar(u)" matTooltip="Revogar acesso">
                   <mat-icon>person_off</mat-icon>

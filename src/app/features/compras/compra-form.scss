@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 0.25rem;
   padding-top: 0.5rem;
-  min-width: min(46rem, 88vw);
+  min-width: min(46rem, calc(100vw - 6rem));
 }
 
 .linha {
@@ -14,6 +14,10 @@
   mat-form-field {
     flex: 1 1 12rem;
   }
+}
+
+mat-slide-toggle {
+  margin: 0.25rem 0 0.75rem;
 }
 
 h3 {

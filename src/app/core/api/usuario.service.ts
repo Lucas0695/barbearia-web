@@ -41,6 +41,11 @@ export class UsuarioService {
     return this.http.patch<Usuario>(`${this.url}/${id}/reativar`, {});
   }
 
+  /** Senha nova para quem esqueceu a dele. Derruba as sessoes abertas da pessoa. */
+  redefinirSenha(id: number, novaSenha: string): Observable<Usuario> {
+    return this.http.patch<Usuario>(`${this.url}/${id}/senha`, { novaSenha });
+  }
+
   /** Todas as telas do sistema com o que esse usuario pode em cada uma. */
   listarPermissoes(usuarioId: number): Observable<TelaPermissao[]> {
     return this.http.get<TelaPermissao[]>(`${this.url}/${usuarioId}/permissoes`);

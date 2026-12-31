@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -11,7 +12,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { CompraService } from '../../core/api/compra.service';
-import { Compra } from '../../core/models/api.models';
+import { Compra, ErroApi } from '../../core/models/api.models';
 import { paraDataIso } from '../../core/util/data';
 import { CompraForm } from './compra-form';
 
@@ -97,6 +98,13 @@ export class Compras {
       next: () => {
         this.aviso.open('Compra estornada: saiu do estoque e a conta foi cancelada', 'Fechar', { duration: 4000 });
         this.carregar();
+      },
+      // Compra a prazo com parcela ja paga: a API recusa e diz o que fazer.
+      error: (falha: HttpErrorResponse) => {
+        if (falha.status === 400 || falha.status === 409) {
+          const mensagem = (falha.error as ErroApi | null)?.mensagem;
+          this.aviso.open(mensagem ?? 'Nao consegui estornar a compra.', 'Fechar', { duration: 8000 });
+        }
       },
     });
   }

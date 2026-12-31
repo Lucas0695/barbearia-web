@@ -16,6 +16,21 @@ export interface LoginRequest {
   senha: string;
 }
 
+export interface AlterarSenhaRequest {
+  senhaAtual: string;
+  novaSenha: string;
+}
+
+/** Barbearia nova e o primeiro ADMIN dela. */
+export interface NovaEmpresaRequest {
+  nomeEmpresa: string;
+  cnpj: string | null;
+  nomeAdmin: string;
+  login: string;
+  email: string | null;
+  senha: string;
+}
+
 export interface AlterarLoginRequest {
   login: string;
   senhaAtual: string;
@@ -127,6 +142,9 @@ export interface Profissional {
   telefone: string | null;
   ativo: boolean;
   usuarioId: number | null;
+  /** Percentuais (0 a 100). Valem para as proximas vendas; as antigas guardam o da epoca. */
+  comissaoServico: number;
+  comissaoProduto: number;
 }
 
 export interface Produto {
@@ -281,6 +299,9 @@ export interface Compra {
   desconto: number;
   valorTotal: number;
   formaPagamento: FormaPagamento;
+  parcelas: number;
+  /** Nulo na compra a vista. */
+  primeiroVencimento: string | null;
   status: StatusCompra;
   observacoes: string | null;
   lancadaPor: string | null;
@@ -397,4 +418,146 @@ export interface RelatorioDeVendas {
   porProfissional: QuebraPorProfissional[];
   porDia: QuebraPorDia[];
   itensMaisVendidos: ItemVendido[];
+}
+
+export interface LinhaFinanceira {
+  id: number;
+  /** Pagamento na conta quitada, vencimento na que esta em aberto. */
+  data: string;
+  tipo: 'PAGAR' | 'RECEBER';
+  descricao: string;
+  categoria: string | null;
+  pessoaNome: string | null;
+  parcela: number | null;
+  totalParcelas: number | null;
+  formaPagamento: FormaPagamento | null;
+  valor: number;
+  vencida: boolean;
+}
+
+export interface RelatorioFinanceiro {
+  de: string;
+  ate: string;
+  geradoEm: string;
+  totais: {
+    faturamentoDeVendas: number;
+    contasRecebidas: number;
+    entradas: number;
+    saidas: number;
+    saldo: number;
+    aReceber: number;
+    aPagar: number;
+    /** Os vencidos nao se limitam ao periodo: divida antiga continua sendo divida. */
+    vencidoAReceber: number;
+    vencidoAPagar: number;
+  };
+  porCategoria: {
+    tipo: 'PAGAR' | 'RECEBER';
+    categoria: string;
+    quantidade: number;
+    total: number;
+    percentual: number;
+  }[];
+  realizadas: LinhaFinanceira[];
+  emAberto: LinhaFinanceira[];
+}
+
+export interface RelatorioDeClientes {
+  de: string;
+  ate: string;
+  geradoEm: string;
+  totais: {
+    clientesAtivos: number;
+    clientesNovos: number;
+    clientesAtendidos: number;
+    atendimentos: number;
+    total: number;
+    mediaPorCliente: number;
+    vendasAvulsas: number;
+    valorAvulso: number;
+  };
+  linhas: {
+    clienteId: number;
+    nome: string;
+    telefone: string | null;
+    atendimentos: number;
+    total: number;
+    ticketMedio: number;
+    ultimaVisita: string;
+    novo: boolean;
+  }[];
+}
+
+export interface GrupoDaAgenda {
+  id: number;
+  nome: string;
+  agendamentos: number;
+  concluidos: number;
+  faltas: number;
+  cancelados: number;
+}
+
+/** "valor" e a hora (0 a 23) ou o dia da semana (1 = segunda ... 7 = domingo). */
+export interface ContagemDaAgenda {
+  valor: number;
+  quantidade: number;
+}
+
+export interface RelatorioDaAgenda {
+  de: string;
+  ate: string;
+  geradoEm: string;
+  profissionalId: number | null;
+  profissionalNome: string | null;
+  totais: {
+    agendamentos: number;
+    concluidos: number;
+    emAberto: number;
+    faltas: number;
+    cancelados: number;
+    /** Nulas quando nao ha sobre o que calcular. */
+    taxaDeFalta: number | null;
+    taxaDeCancelamento: number | null;
+  };
+  porProfissional: GrupoDaAgenda[];
+  porServico: GrupoDaAgenda[];
+  porDiaDaSemana: ContagemDaAgenda[];
+  porHora: ContagemDaAgenda[];
+  linhas: {
+    id: number;
+    inicio: string;
+    clienteNome: string;
+    profissionalNome: string;
+    servicoNome: string;
+    status: StatusAgendamento;
+  }[];
+}
+
+/** Servicos e produtos ja vem com o desconto da venda abatido. */
+export interface ResumoDeComissao {
+  vendas: number;
+  servicos: number;
+  produtos: number;
+  comissao: number;
+}
+
+export interface RelatorioDeComissoes {
+  de: string;
+  ate: string;
+  geradoEm: string;
+  profissionalId: number | null;
+  profissionalNome: string | null;
+  totais: ResumoDeComissao;
+  porProfissional: { profissionalId: number; nome: string; resumo: ResumoDeComissao }[];
+  linhas: {
+    vendaId: number;
+    dataHora: string;
+    clienteNome: string | null;
+    profissionalNome: string;
+    servicos: number;
+    percentualServico: number;
+    produtos: number;
+    percentualProduto: number;
+    comissao: number;
+  }[];
 }

@@ -12,7 +12,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -22,9 +22,14 @@ import { RelatorioService } from '../../core/api/relatorio.service';
 import { Profissional, RelatorioDeProdutos, RelatorioDeVendas } from '../../core/models/api.models';
 import { paraDataIso } from '../../core/util/data';
 import { baixarCsv, dataHoraParaCsv, dataParaCsv, numeroParaCsv } from '../../core/util/csv';
+import { RelatorioAgendaAba } from './relatorio-agenda';
+import { RelatorioClientesAba } from './relatorio-clientes';
+import { RelatorioComissoesAba } from './relatorio-comissoes';
+import { RelatorioFinanceiroAba } from './relatorio-financeiro';
 
 /**
- * Dois relatorios em abas: o cadastral de produtos e a movimentacao de vendas.
+ * Relatorios em abas. Produtos e vendas moram aqui; comissoes, financeiro, clientes e
+ * agenda tem cada um o seu componente.
  *
  * Cada aba carrega sozinha, na primeira vez que e aberta - abrir a tela nao deve disparar
  * uma consulta de um ano de vendas que talvez ninguem va olhar.
@@ -35,11 +40,12 @@ import { baixarCsv, dataHoraParaCsv, dataParaCsv, numeroParaCsv } from '../../co
  */
 @Component({
   selector: 'app-relatorios',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideDataBrasileira()],
   imports: [
     CurrencyPipe, DatePipe, DecimalPipe, ReactiveFormsModule, MatCardModule, MatTabsModule,
     MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     MatDatepickerModule, MatProgressBarModule, MatSlideToggleModule, MatTooltipModule,
+    RelatorioComissoesAba, RelatorioFinanceiroAba, RelatorioClientesAba, RelatorioAgendaAba,
   ],
   templateUrl: './relatorios.html',
   styleUrl: './relatorios.scss',
@@ -69,6 +75,11 @@ export class Relatorios {
    * some porque nao mudaria nada: a trava esta no backend, nao aqui.
    */
   protected readonly presoNaPropriaAgenda = this.auth.presoNaPropriaAgenda();
+
+  /** Mesma regra do backend: estes tres exigem tambem a tela de onde os dados vem. */
+  protected readonly podeVerFinanceiro = this.auth.podeVisualizar('FINANCEIRO');
+  protected readonly podeVerClientes = this.auth.podeVisualizar('CLIENTES');
+  protected readonly podeVerAgenda = this.auth.podeVisualizar('AGENDA');
 
   /** So ha o que exportar depois que o relatorio carregou e trouxe alguma linha. */
   protected readonly temProdutos = computed(() => (this.produtos()?.linhas.length ?? 0) > 0);

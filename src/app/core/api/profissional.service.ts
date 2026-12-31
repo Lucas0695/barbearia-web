@@ -10,6 +10,8 @@ export interface ProfissionalRequest {
   telefone: string | null;
   /** Nulo desvincula o login do profissional. */
   usuarioId: number | null;
+  comissaoServico: number;
+  comissaoProduto: number;
 }
 
 @Injectable({ providedIn: 'root' })
