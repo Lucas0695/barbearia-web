@@ -4,6 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "celular": "ng serve --configuration celular",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"

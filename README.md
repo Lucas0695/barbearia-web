@@ -275,6 +275,12 @@ features/     - uma pasta por tela
 environments/ - apiUrl por ambiente
 ```
 
+## Testar no celular, pela rede de casa
+
+Com o backend no ar, `npm run celular` sobe as telas na porta 4300 para a rede local. No celular, no
+mesmo Wi-Fi, abra `http://IP-DO-NOTEBOOK:4300`. O `proxy.celular.mjs` repassa `/api` para o backend, entao
+nao e preciso mexer no CORS. O firewall do Windows precisa liberar a porta 4300 em redes privadas.
+
 ## Configuracao por ambiente
 
 `src/environments/environment.development.ts` aponta para `http://localhost:8080`.
