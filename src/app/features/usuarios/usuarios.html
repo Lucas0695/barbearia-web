@@ -1,0 +1,78 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Usuarios</mat-card-title>
+    <mat-card-subtitle>Logins de quem trabalha na barbearia</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="barra">
+      <span class="espaco"></span>
+      <button mat-flat-button (click)="abrirFormulario()">
+        <mat-icon>person_add</mat-icon>
+        Novo usuario
+      </button>
+    </div>
+
+    @if (carregando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="rolagem">
+      <table mat-table [dataSource]="usuarios()">
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef>Nome</th>
+          <td mat-cell *matCellDef="let u">
+            {{ u.nome }}
+            @if (u.id === meuId) {
+              <small class="voce">voce</small>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef>E-mail</th>
+          <td mat-cell *matCellDef="let u">{{ u.email }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="nivel">
+          <th mat-header-cell *matHeaderCellDef>Nivel</th>
+          <td mat-cell *matCellDef="let u">{{ u.role }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="situacao">
+          <th mat-header-cell *matHeaderCellDef>Situacao</th>
+          <td mat-cell *matCellDef="let u">
+            @if (u.ativo) {
+              <span class="etiqueta ativo">Ativo</span>
+            } @else {
+              <span class="etiqueta inativo">Sem acesso</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef aria-label="Acoes"></th>
+          <td mat-cell *matCellDef="let u" class="acoes">
+            <button mat-icon-button (click)="abrirPermissoes(u)" matTooltip="Permissoes de tela">
+              <mat-icon>lock_open</mat-icon>
+            </button>
+            @if (u.id !== meuId) {
+              @if (u.ativo) {
+                <button mat-icon-button (click)="inativar(u)" matTooltip="Revogar acesso">
+                  <mat-icon>person_off</mat-icon>
+                </button>
+              } @else {
+                <button mat-icon-button (click)="reativar(u)" matTooltip="Devolver acesso">
+                  <mat-icon>person_add</mat-icon>
+                </button>
+              }
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+      </table>
+    </div>
+  </mat-card-content>
+</mat-card>

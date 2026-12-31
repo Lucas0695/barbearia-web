@@ -1,0 +1,46 @@
+.pagina-login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--app-fundo);
+}
+
+.cartao {
+  width: 100%;
+  max-width: 26rem;
+  overflow: hidden;
+}
+
+mat-card-header {
+  margin-bottom: 1rem;
+}
+
+// Mesma marca da barra lateral, para a entrada nao parecer outro sistema.
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: 0.02em;
+
+  mat-icon {
+    color: var(--app-dourado);
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+button[type='submit'] {
+  margin-top: 0.5rem;
+  height: 3rem;
+}
+
+.erro {
+  margin: 0 0 0.5rem;
+  color: var(--mat-sys-error);
+  font-size: 0.875rem;
+}

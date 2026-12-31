@@ -1,0 +1,88 @@
+<h2 mat-dialog-title>{{ conta ? 'Editar conta' : 'Nova conta' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="formulario" class="campos">
+    <mat-button-toggle-group formControlName="tipo" aria-label="Tipo da conta">
+      <mat-button-toggle value="PAGAR">A pagar</mat-button-toggle>
+      <mat-button-toggle value="RECEBER">A receber</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descricao</mat-label>
+      <input matInput formControlName="descricao" />
+      @if (formulario.controls.descricao.touched && formulario.controls.descricao.invalid) {
+        <mat-error>Informe a descricao</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="lado-a-lado">
+      <mat-form-field appearance="outline">
+        <mat-label>Valor</mat-label>
+        <span matTextPrefix>R$&nbsp;</span>
+        <input matInput type="number" step="0.01" min="0.01" formControlName="valor" />
+        @if (formulario.controls.valor.touched && formulario.controls.valor.invalid) {
+          <mat-error>Informe um valor maior que zero</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Vencimento</mat-label>
+        <input matInput [matDatepicker]="seletor" formControlName="dataVencimento" />
+        <mat-datepicker-toggle matIconSuffix [for]="seletor" />
+        <mat-datepicker #seletor />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Categoria</mat-label>
+      <input matInput formControlName="categoria" [matAutocomplete]="lista" />
+      <mat-autocomplete #lista="matAutocomplete">
+        @for (categoria of categorias; track categoria) {
+          <mat-option [value]="categoria">{{ categoria }}</mat-option>
+        }
+      </mat-autocomplete>
+      <mat-hint>Texto livre - serve para agrupar no resumo.</mat-hint>
+    </mat-form-field>
+
+    @if (!tipoEhPagar()) {
+      <mat-form-field appearance="outline">
+        <mat-label>Cliente</mat-label>
+        <mat-select formControlName="pessoaId">
+          <mat-option [value]="null">Sem cliente</mat-option>
+          @for (cliente of clientes(); track cliente.id) {
+            <mat-option [value]="cliente.id">{{ cliente.nome }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    @if (!conta) {
+      <mat-form-field appearance="outline">
+        <mat-label>Repetir por quantos meses</mat-label>
+        <input matInput type="number" min="1" max="120" formControlName="parcelas" />
+        <mat-hint>1 cria uma conta so. 12 cria uma por mes, a partir do vencimento.</mat-hint>
+      </mat-form-field>
+    }
+
+    @if (previaDeParcelas(); as previa) {
+      <p class="previa">
+        Serao criadas <strong>{{ previa.quantidade }} contas</strong> de
+        R$ {{ previa.valor }} cada, uma por mes - total de R$ {{ previa.total }}.
+      </p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Observacoes</mat-label>
+      <input matInput formControlName="observacoes" />
+    </mat-form-field>
+
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="salvando()">Cancelar</button>
+  <button mat-flat-button (click)="salvar()" [disabled]="salvando()">Salvar</button>
+</mat-dialog-actions>

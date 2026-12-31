@@ -1,0 +1,166 @@
+.navegacao-do-mes {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 10rem;
+
+  strong {
+    text-transform: capitalize;
+  }
+}
+
+.resumo {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+
+  small {
+    color: var(--app-texto-fraco);
+    font-size: 0.75rem;
+  }
+
+  strong {
+    color: var(--app-dourado);
+    font-size: 1.125rem;
+  }
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.compra {
+  border: 1px solid var(--app-borda);
+  border-radius: 0.75rem;
+  background: var(--app-cartao-alto);
+  overflow: hidden;
+}
+
+.compra.cancelada {
+  opacity: 0.6;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+}
+
+.data {
+  display: flex;
+  flex-direction: column;
+  min-width: 4rem;
+
+  strong {
+    font-size: 1.0625rem;
+    color: var(--app-dourado);
+  }
+
+  small {
+    color: var(--app-texto-fraco);
+    font-size: 0.75rem;
+  }
+}
+
+.quem {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  span {
+    color: var(--app-texto-fraco);
+    font-size: 0.8125rem;
+  }
+}
+
+.valor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.itens {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid var(--app-borda);
+
+  table {
+    width: 100%;
+    margin-top: 0.75rem;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  th {
+    padding: 0.25rem 0.5rem;
+    color: var(--app-texto-fraco);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  td {
+    padding: 0.375rem 0.5rem;
+    border-top: 1px solid var(--app-borda);
+  }
+
+  .destaque {
+    color: var(--app-dourado);
+  }
+}
+
+.fechamento {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 0.75rem;
+  color: var(--app-texto-fraco);
+  font-size: 0.875rem;
+
+  strong {
+    color: var(--app-texto);
+  }
+}
+
+.observacao {
+  margin: 0.75rem 0 0;
+  color: var(--app-texto-fraco);
+  font-size: 0.8125rem;
+  font-style: italic;
+}
+
+.nota {
+  margin: 0.75rem 0 0;
+  color: var(--app-texto-fraco);
+  font-size: 0.75rem;
+}
+
+.total {
+  margin: 1rem 0 0;
+  text-align: right;
+  color: var(--app-texto-fraco);
+  font-size: 0.875rem;
+}
+
+/* No celular o cabecalho quebra em duas linhas em vez de espremer tudo. */
+@media (max-width: 600px) {
+  .cabecalho {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .quem {
+    flex-basis: calc(100% - 5rem);
+  }
+
+  .itens {
+    overflow-x: auto;
+  }
+}

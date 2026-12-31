@@ -1,0 +1,348 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Relatorios</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <mat-tab-group (selectedIndexChange)="aoTrocarAba($event)">
+
+      <!-- ------------------------------------------------ Produtos -->
+      <mat-tab label="Cadastro de produtos">
+        <div class="aba">
+          <div class="barra">
+            <mat-form-field appearance="outline" class="busca">
+              <mat-label>Buscar por nome ou codigo de barras</mat-label>
+              <mat-icon matPrefix>search</mat-icon>
+              <input matInput [formControl]="busca" />
+            </mat-form-field>
+
+            <mat-slide-toggle [checked]="apenasEstoqueBaixo()"
+                              (change)="alternarEstoqueBaixo($event.checked)">
+              So estoque baixo
+            </mat-slide-toggle>
+
+            <mat-slide-toggle [checked]="incluirInativos()"
+                              (change)="alternarInativos($event.checked)">
+              Incluir inativos
+            </mat-slide-toggle>
+
+            <span class="espaco"></span>
+
+            <button mat-flat-button (click)="exportarProdutos()" [disabled]="!temProdutos()">
+              <mat-icon>download</mat-icon>
+              Exportar CSV
+            </button>
+          </div>
+
+          @if (carregandoProdutos()) {
+            <mat-progress-bar mode="indeterminate" />
+          }
+
+          @if (produtos(); as r) {
+            <section class="indicadores">
+              <article class="cartao indicador">
+                <span class="rotulo">Produtos</span>
+                <strong class="valor">{{ r.totais.produtos }}</strong>
+                <span class="detalhe">{{ r.totais.ativos }} ativos &middot; {{ r.totais.inativos }} inativos</span>
+              </article>
+
+              <article class="cartao indicador">
+                <span class="rotulo">Em estoque</span>
+                <strong class="valor">{{ r.totais.unidadesEmEstoque }}</strong>
+                <span class="detalhe">unidades na prateleira</span>
+              </article>
+
+              <article class="cartao indicador">
+                <span class="rotulo">Valor ao custo</span>
+                <strong class="valor">{{ r.totais.valorAoCusto | currency: 'BRL' }}</strong>
+                <span class="detalhe">dinheiro parado no estoque</span>
+              </article>
+
+              <article class="cartao indicador">
+                <span class="rotulo">Lucro potencial</span>
+                <strong class="valor">{{ r.totais.lucroPotencial | currency: 'BRL' }}</strong>
+                <span class="detalhe">se vender tudo a {{ r.totais.valorAVenda | currency: 'BRL' }}</span>
+              </article>
+
+              <article class="cartao indicador" [class.alerta]="r.totais.comEstoqueBaixo > 0">
+                <span class="rotulo">Precisa repor</span>
+                <strong class="valor">{{ r.totais.comEstoqueBaixo }}</strong>
+                <span class="detalhe">{{ r.totais.semEstoque }} zerado(s)</span>
+              </article>
+            </section>
+
+            <div class="rolagem">
+              <table class="tabela">
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Codigo</th>
+                    <th class="numero">Custo</th>
+                    <th class="numero">Venda</th>
+                    <th class="numero">Margem</th>
+                    <th class="numero">Estoque</th>
+                    <th class="numero">Minimo</th>
+                    <th class="numero">Valor ao custo</th>
+                    <th>Situacao</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (l of r.linhas; track l.id) {
+                    <tr [class.inativa]="!l.ativo">
+                      <td>{{ l.nome }}</td>
+                      <td class="fraco">{{ l.codigoBarras ?? '-' }}</td>
+                      <td class="numero">{{ l.precoCusto | currency: 'BRL' }}</td>
+                      <td class="numero">{{ l.precoVenda | currency: 'BRL' }}</td>
+                      <td class="numero">
+                        {{ l.margem | currency: 'BRL' }}
+                        @if (l.margemPercentual !== null) {
+                          <small class="fraco">{{ l.margemPercentual | number: '1.0-0' }}%</small>
+                        }
+                      </td>
+                      <td class="numero" [class.vermelho]="l.estoqueBaixo">{{ l.estoque }}</td>
+                      <td class="numero fraco">{{ l.estoqueMinimo }}</td>
+                      <td class="numero destaque">{{ l.valorAoCusto | currency: 'BRL' }}</td>
+                      <td>
+                        @if (!l.ativo) {
+                          <span class="etiqueta inativo">Inativo</span>
+                        } @else if (l.estoqueBaixo) {
+                          <span class="etiqueta alerta">Repor</span>
+                        } @else {
+                          <span class="etiqueta ativo">Ativo</span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="7">Total</td>
+                    <td class="numero destaque">{{ r.totais.valorAoCusto | currency: 'BRL' }}</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            @if (r.linhas.length === 0) {
+              <p class="vazio">Nenhum produto para esses filtros.</p>
+            }
+
+            <p class="rodape">Gerado em {{ r.geradoEm | date: 'dd/MM/yyyy HH:mm' }}</p>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- ------------------------------------------------ Vendas -->
+      <mat-tab label="Movimentacao de vendas">
+        <div class="aba">
+          <div class="barra">
+            <mat-form-field appearance="outline" class="campo-de-data">
+              <mat-label>De</mat-label>
+              <input matInput [matDatepicker]="seletorDe" [value]="de()"
+                     (dateChange)="escolherDe($event.value)" />
+              <mat-datepicker-toggle matIconSuffix [for]="seletorDe" />
+              <mat-datepicker #seletorDe />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="campo-de-data">
+              <mat-label>Ate</mat-label>
+              <input matInput [matDatepicker]="seletorAte" [value]="ate()"
+                     (dateChange)="escolherAte($event.value)" />
+              <mat-datepicker-toggle matIconSuffix [for]="seletorAte" />
+              <mat-datepicker #seletorAte />
+            </mat-form-field>
+
+            <button mat-button (click)="mesCorrente()">Este mes</button>
+            <button mat-button (click)="mesAnterior()">Mes passado</button>
+
+            @if (!presoNaPropriaAgenda) {
+              <mat-form-field appearance="outline" class="filtro">
+                <mat-label>Profissional</mat-label>
+                <mat-select [formControl]="filtroDeProfissional">
+                  <mat-option [value]="null">Todos</mat-option>
+                  @for (p of profissionais(); track p.id) {
+                    <mat-option [value]="p.id">{{ p.nome }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+
+            <span class="espaco"></span>
+
+            <button mat-flat-button (click)="exportarVendas()" [disabled]="!temVendas()">
+              <mat-icon>download</mat-icon>
+              Exportar CSV
+            </button>
+          </div>
+
+          @if (carregandoVendas()) {
+            <mat-progress-bar mode="indeterminate" />
+          }
+
+          @if (vendas(); as r) {
+            <section class="indicadores">
+              <article class="cartao indicador">
+                <span class="rotulo">Vendas</span>
+                <strong class="valor">{{ r.totais.vendas }}</strong>
+                <span class="detalhe">
+                  @if (r.totais.canceladas > 0) {
+                    {{ r.totais.canceladas }} cancelada(s), {{ r.totais.valorCancelado | currency: 'BRL' }}
+                  } @else {
+                    nenhum estorno no periodo
+                  }
+                </span>
+              </article>
+
+              <article class="cartao indicador">
+                <span class="rotulo">Faturamento</span>
+                <strong class="valor">{{ r.totais.total | currency: 'BRL' }}</strong>
+                <span class="detalhe">desconto de {{ r.totais.desconto | currency: 'BRL' }}</span>
+              </article>
+
+              <article class="cartao indicador">
+                <span class="rotulo">Lucro bruto</span>
+                <strong class="valor">{{ r.totais.lucro | currency: 'BRL' }}</strong>
+                <span class="detalhe">
+                  @if (r.totais.margemPercentual !== null) {
+                    margem de {{ r.totais.margemPercentual | number: '1.0-1' }}%
+                  } @else {
+                    sem venda no periodo
+                  }
+                </span>
+              </article>
+
+              <article class="cartao indicador">
+                <span class="rotulo">Ticket medio</span>
+                <strong class="valor">{{ r.totais.ticketMedio | currency: 'BRL' }}</strong>
+                <span class="detalhe">por atendimento</span>
+              </article>
+            </section>
+
+            @if (r.porDia.length > 0) {
+              <section class="cartao bloco">
+                <h3>Por dia</h3>
+                <div class="grafico">
+                  @for (d of r.porDia; track d.data) {
+                    <div class="coluna-do-grafico"
+                         [matTooltip]="(d.total | currency: 'BRL') + ' em ' + d.quantidade + ' venda(s)'">
+                      <div class="barra-grafico" [style.height]="alturaDaBarra(d.total)"></div>
+                      <span class="dia">{{ d.data | date: 'dd/MM' }}</span>
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+
+            <div class="quebras">
+              <section class="cartao bloco">
+                <h3>Por forma de pagamento</h3>
+                @for (q of r.porFormaPagamento; track q.formaPagamento) {
+                  <div class="linha-de-quebra">
+                    <span>{{ q.formaPagamento }}</span>
+                    <span class="fraco">{{ q.quantidade }}x</span>
+                    <strong>{{ q.total | currency: 'BRL' }}</strong>
+                    <span class="percentual">{{ q.percentual | number: '1.0-1' }}%</span>
+                  </div>
+                } @empty {
+                  <p class="vazio">Sem vendas no periodo.</p>
+                }
+              </section>
+
+              <section class="cartao bloco">
+                <h3>Por profissional</h3>
+                @for (q of r.porProfissional; track q.profissionalId) {
+                  <div class="linha-de-quebra">
+                    <span>{{ q.nome }}</span>
+                    <span class="fraco">{{ q.quantidade }}x</span>
+                    <strong>{{ q.total | currency: 'BRL' }}</strong>
+                    <span class="percentual">tkt {{ q.ticketMedio | currency: 'BRL' }}</span>
+                  </div>
+                } @empty {
+                  <p class="vazio">Sem vendas no periodo.</p>
+                }
+              </section>
+
+              <section class="cartao bloco">
+                <h3>Mais vendidos</h3>
+                @for (i of r.itensMaisVendidos.slice(0, 8); track i.tipo + i.descricao) {
+                  <div class="linha-de-quebra">
+                    <span>
+                      <mat-icon class="icone-do-tipo">
+                        {{ i.tipo === 'SERVICO' ? 'content_cut' : 'inventory_2' }}
+                      </mat-icon>
+                      {{ i.descricao }}
+                    </span>
+                    <span class="fraco">{{ i.quantidade }}x</span>
+                    <strong>{{ i.total | currency: 'BRL' }}</strong>
+                    <span></span>
+                  </div>
+                } @empty {
+                  <p class="vazio">Sem itens no periodo.</p>
+                }
+              </section>
+            </div>
+
+            <section class="cartao bloco">
+              <h3>Vendas do periodo</h3>
+
+              <div class="rolagem">
+                <table class="tabela">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Data</th>
+                      <th>Cliente</th>
+                      <th>Profissional</th>
+                      <th>Pagamento</th>
+                      <th class="numero">Desconto</th>
+                      <th class="numero">Total</th>
+                      <th class="numero">Custo</th>
+                      <th class="numero">Lucro</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (l of r.linhas; track l.id) {
+                      <tr>
+                        <td class="fraco">{{ l.id }}</td>
+                        <td>{{ l.dataHora | date: 'dd/MM HH:mm' }}</td>
+                        <td>{{ l.clienteNome ?? 'Avulso' }}</td>
+                        <td>{{ l.profissionalNome }}</td>
+                        <td class="fraco">{{ l.formaPagamento }}</td>
+                        <td class="numero">{{ l.desconto | currency: 'BRL' }}</td>
+                        <td class="numero destaque">{{ l.total | currency: 'BRL' }}</td>
+                        <td class="numero fraco">{{ l.custoTotal | currency: 'BRL' }}</td>
+                        <td class="numero">{{ l.lucroBruto | currency: 'BRL' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="5">{{ r.totais.vendas }} venda(s)</td>
+                      <td class="numero">{{ r.totais.desconto | currency: 'BRL' }}</td>
+                      <td class="numero destaque">{{ r.totais.total | currency: 'BRL' }}</td>
+                      <td class="numero fraco">{{ r.totais.custo | currency: 'BRL' }}</td>
+                      <td class="numero">{{ r.totais.lucro | currency: 'BRL' }}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              @if (r.linhas.length === 0) {
+                <p class="vazio">Nenhuma venda no periodo escolhido.</p>
+              }
+            </section>
+
+            <p class="rodape">
+              {{ r.de | date: 'dd/MM/yyyy' }} a {{ r.ate | date: 'dd/MM/yyyy' }}
+              @if (r.profissionalNome) {
+                &middot; {{ r.profissionalNome }}
+              }
+              &middot; gerado em {{ r.geradoEm | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>

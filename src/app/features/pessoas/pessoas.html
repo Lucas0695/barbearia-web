@@ -1,0 +1,110 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>{{ titulo }}</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="barra">
+      <mat-form-field appearance="outline" class="busca">
+        <mat-label>Buscar por nome, telefone ou documento</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [formControl]="busca" />
+      </mat-form-field>
+
+      <mat-slide-toggle [checked]="incluirInativos()"
+                        (change)="alternarInativos($event.checked)">
+        Mostrar inativos
+      </mat-slide-toggle>
+
+      @if (podeEditar) {
+        <button mat-flat-button (click)="abrirFormulario(null)">
+          <mat-icon>add</mat-icon>
+          {{ rotuloDoNovo }}
+        </button>
+      }
+    </div>
+
+    @if (carregando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="rolagem">
+      <table mat-table [dataSource]="pessoas()">
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef>Nome</th>
+          <td mat-cell *matCellDef="let pessoa">
+            {{ pessoa.nome }}
+            @if (outroPapel(pessoa); as papel) {
+              <span class="voce">{{ papel }}</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="documento">
+          <th mat-header-cell *matHeaderCellDef>CPF / CNPJ</th>
+          <td mat-cell *matCellDef="let pessoa">{{ pessoa.documentoFormatado ?? '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="telefone">
+          <th mat-header-cell *matHeaderCellDef>Telefone</th>
+          <td mat-cell *matCellDef="let pessoa">{{ formatarTelefone(pessoa.telefone) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef>E-mail</th>
+          <td mat-cell *matCellDef="let pessoa">{{ pessoa.email ?? '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="situacao">
+          <th mat-header-cell *matHeaderCellDef>Situacao</th>
+          <td mat-cell *matCellDef="let pessoa">
+            @if (pessoa.ativo) {
+              <span class="etiqueta ativo">Ativo</span>
+            } @else {
+              <span class="etiqueta inativo">Inativo</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef aria-label="Acoes"></th>
+          <td mat-cell *matCellDef="let pessoa" class="acoes">
+            @if (podeEditar) {
+              <button mat-icon-button (click)="abrirFormulario(pessoa)" matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (pessoa.ativo) {
+                <button mat-icon-button (click)="inativar(pessoa)" matTooltip="Desativar">
+                  <mat-icon>person_off</mat-icon>
+                </button>
+              } @else {
+                <button mat-icon-button (click)="reativar(pessoa)" matTooltip="Reativar">
+                  <mat-icon>person_add</mat-icon>
+                </button>
+              }
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+      </table>
+    </div>
+
+    @if (!carregando() && pessoas().length === 0) {
+      <p class="vazio">
+        @if (busca.value) {
+          Nada encontrado para essa busca.
+        } @else {
+          Nenhum {{ nomeNoSingular.toLowerCase() }} cadastrado ainda.
+        }
+      </p>
+    }
+
+    <mat-paginator [length]="total()"
+                   [pageIndex]="pagina()"
+                   [pageSize]="tamanho()"
+                   [pageSizeOptions]="[10, 20, 50]"
+                   (page)="mudarPagina($event)" />
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,93 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Servicos e precos</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="barra">
+      <mat-slide-toggle [checked]="incluirInativos()"
+                        (change)="alternarInativos($event.checked)">
+        Mostrar inativos
+      </mat-slide-toggle>
+
+      <span class="espaco"></span>
+
+      @if (podeEditar) {
+        <button mat-flat-button (click)="abrirFormulario(null)">
+          <mat-icon>add</mat-icon>
+          Novo servico
+        </button>
+      }
+    </div>
+
+    @if (carregando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="rolagem">
+      <table mat-table [dataSource]="servicos()">
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef>Nome</th>
+          <td mat-cell *matCellDef="let servico">{{ servico.nome }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="descricao">
+          <th mat-header-cell *matHeaderCellDef>Descricao</th>
+          <td mat-cell *matCellDef="let servico">{{ servico.descricao ?? '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="preco">
+          <th mat-header-cell *matHeaderCellDef class="numero">Preco</th>
+          <td mat-cell *matCellDef="let servico" class="numero">
+            {{ servico.preco | currency: 'BRL' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="duracao">
+          <th mat-header-cell *matHeaderCellDef class="numero">Duracao</th>
+          <td mat-cell *matCellDef="let servico" class="numero">
+            {{ servico.duracaoMinutos }} min
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="situacao">
+          <th mat-header-cell *matHeaderCellDef>Situacao</th>
+          <td mat-cell *matCellDef="let servico">
+            @if (servico.ativo) {
+              <span class="etiqueta ativo">Ativo</span>
+            } @else {
+              <span class="etiqueta inativo">Inativo</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef aria-label="Acoes"></th>
+          <td mat-cell *matCellDef="let servico" class="acoes">
+            @if (podeEditar) {
+              <button mat-icon-button (click)="abrirFormulario(servico)" matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (servico.ativo) {
+                <button mat-icon-button (click)="inativar(servico)" matTooltip="Desativar">
+                  <mat-icon>block</mat-icon>
+                </button>
+              } @else {
+                <button mat-icon-button (click)="reativar(servico)" matTooltip="Reativar">
+                  <mat-icon>check_circle</mat-icon>
+                </button>
+              }
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+      </table>
+    </div>
+
+    @if (!carregando() && servicos().length === 0) {
+      <p class="vazio">Nenhum servico cadastrado ainda.</p>
+    }
+  </mat-card-content>
+</mat-card>

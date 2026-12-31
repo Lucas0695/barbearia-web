@@ -1,0 +1,121 @@
+.navegacao-do-dia {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.campo-do-dia {
+  width: 10rem;
+
+  // O datepicker so precisa do valor; o subscript vazio come espaco a toa.
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
+
+.filtro {
+  min-width: 12rem;
+}
+
+.horarios {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.horario {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--app-cartao-alto);
+  // A faixa colorida a esquerda diz o status sem precisar ler texto.
+  border-left: 4px solid var(--mat-sys-outline);
+}
+
+.horario.confirmado {
+  border-left-color: var(--mat-sys-primary);
+}
+
+.horario.concluido {
+  border-left-color: var(--app-verde);
+}
+
+.horario.cancelado,
+.horario.faltou {
+  border-left-color: var(--mat-sys-error);
+  opacity: 0.6;
+}
+
+.hora {
+  display: flex;
+  flex-direction: column;
+  min-width: 4.5rem;
+
+  strong {
+    font-size: 1.125rem;
+  }
+
+  small {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.75rem;
+  }
+}
+
+.detalhes {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  span {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.875rem;
+  }
+}
+
+.observacao {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.valor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.etiqueta-status {
+  font-size: 0.6875rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.total {
+  margin: 1rem 0 0;
+  text-align: right;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+/* No celular o cartao vira duas linhas, em vez de espremer tudo lado a lado. */
+@media (max-width: 600px) {
+  .horario {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .detalhes {
+    flex-basis: calc(100% - 5.5rem);
+  }
+
+  .valor {
+    align-items: flex-start;
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+}

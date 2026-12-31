@@ -1,0 +1,42 @@
+.campos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+  min-width: min(26rem, 80vw);
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font-size: 0.875rem;
+}
+
+/* Aviso de documento ja usado: dourado discreto, e informacao, nao erro. */
+.aviso {
+  background: color-mix(in srgb, var(--app-dourado) 14%, transparent);
+  color: var(--app-dourado);
+  align-items: flex-start;
+
+  mat-icon {
+    flex: 0 0 auto;
+  }
+}
+
+/* Erro que veio da API (documento invalido, duplicado): aparece dentro do formulario,
+   onde da para corrigir - toast serve para confirmar acao, nao para explicar conserto. */
+.erro {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--mat-sys-error);
+  font-size: 0.875rem;
+}
+
+mat-checkbox {
+  margin: 0 0 0.75rem;
+}

@@ -1,0 +1,231 @@
+@use '@angular/material' as mat;
+
+/* ---------------------------------------------------------------------------
+   Tema escuro com dourado.
+
+   O mat.theme() gera as variaveis --mat-sys-* nas duas versoes (clara e escura)
+   usando light-dark(); o `color-scheme: dark` no body e o que escolhe a escura.
+   So que a paleta amarela pronta do Material puxa para um amarelo aberto demais,
+   entao logo depois do mixin a gente sobrescreve as variaveis que importam com
+   os tons exatos do sistema. Sao so custom properties: a ultima declaracao vence,
+   e todo componente do Material passa a usar esses valores sem precisar de ::ng-deep.
+   --------------------------------------------------------------------------- */
+
+html {
+  height: 100%;
+  color-scheme: dark;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$yellow-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  /* Cores proprias do sistema - use estas nas telas, nao os hex soltos. */
+  --app-dourado: #d4af37;
+  --app-dourado-escuro: #c9a227;
+  --app-fundo: #0d0d0f;
+  --app-lateral: #151518;
+  --app-cartao: #17171a;
+  --app-cartao-alto: #1d1d21;
+  --app-borda: #26262c;
+  --app-texto: #f2f2f4;
+  --app-texto-fraco: #9a9aa4;
+  --app-verde: #35c07b;
+  --app-azul: #4f9cf9;
+  --app-vermelho: #ef5350;
+
+  /* Sobrescreve o tema do Material com a paleta acima. */
+  --mat-sys-primary: #d4af37;
+  --mat-sys-on-primary: #1a1a1d;
+  --mat-sys-primary-container: #3b3008;
+  --mat-sys-on-primary-container: #f1dc9a;
+  --mat-sys-secondary: #d4af37;
+  --mat-sys-on-secondary: #1a1a1d;
+  --mat-sys-secondary-container: #2a2a31;
+  --mat-sys-on-secondary-container: #eaeaee;
+  --mat-sys-tertiary: #c9a227;
+  --mat-sys-on-tertiary: #1a1a1d;
+
+  --mat-sys-background: #0d0d0f;
+  --mat-sys-on-background: #f2f2f4;
+  --mat-sys-surface: #0d0d0f;
+  --mat-sys-surface-dim: #0b0b0d;
+  --mat-sys-surface-bright: #2a2a31;
+  --mat-sys-surface-container-lowest: #0b0b0d;
+  --mat-sys-surface-container-low: #141417;
+  --mat-sys-surface-container: #17171a;
+  --mat-sys-surface-container-high: #1d1d21;
+  --mat-sys-surface-container-highest: #232329;
+  --mat-sys-surface-variant: #232329;
+  --mat-sys-on-surface: #f2f2f4;
+  --mat-sys-on-surface-variant: #9a9aa4;
+
+  --mat-sys-outline: #3a3a42;
+  --mat-sys-outline-variant: #26262c;
+
+  --mat-sys-error: #ef5350;
+  --mat-sys-on-error: #1a1a1d;
+  --mat-sys-error-container: #4a1f1f;
+  --mat-sys-on-error-container: #ffb4ab;
+
+  --mat-sys-inverse-surface: #e6e6ea;
+  --mat-sys-inverse-on-surface: #1a1a1d;
+  --mat-sys-inverse-primary: #6b5400;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  background-color: var(--app-fundo);
+  color: var(--app-texto);
+  font: var(--mat-sys-body-medium);
+}
+
+/* ---------------------------------------------------------------------------
+   Estilos compartilhados pelas telas de listagem.
+   Ficam aqui, e nao em cada feature, porque toda tela de cadastro repete a
+   mesma estrutura: barra de acoes, tabela rolavel e etiqueta de situacao.
+   --------------------------------------------------------------------------- */
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.barra .espaco {
+  flex: 1 1 auto;
+}
+
+/* A tabela rola sozinha no celular, sem empurrar a pagina de lado. */
+.rolagem {
+  overflow-x: auto;
+}
+
+.rolagem table {
+  width: 100%;
+}
+
+.acoes {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.numero {
+  text-align: right;
+}
+
+.etiqueta {
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.etiqueta.ativo {
+  background: color-mix(in srgb, var(--app-verde) 18%, transparent);
+  color: var(--app-verde);
+}
+
+.etiqueta.inativo {
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--app-texto-fraco);
+}
+
+.etiqueta.alerta {
+  background: color-mix(in srgb, var(--app-vermelho) 18%, transparent);
+  color: #ff9b98;
+}
+
+.vazio {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--app-texto-fraco);
+}
+
+.voce {
+  margin-left: 0.5rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--app-dourado) 18%, transparent);
+  color: var(--app-dourado);
+  font-size: 0.6875rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Situacao do agendamento. Usada no painel inicial e na agenda, com as mesmas
+   cores nos dois lugares - a cor e parte do significado, nao decoracao.
+   --------------------------------------------------------------------------- */
+
+.situacao {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--mat-sys-surface-container-highest);
+  color: var(--app-texto-fraco);
+}
+
+.situacao.CONCLUIDO {
+  background: color-mix(in srgb, var(--app-verde) 16%, transparent);
+  color: var(--app-verde);
+}
+
+.situacao.CONFIRMADO {
+  background: color-mix(in srgb, var(--app-azul) 16%, transparent);
+  color: var(--app-azul);
+}
+
+.situacao.CANCELADO,
+.situacao.FALTOU {
+  background: color-mix(in srgb, var(--app-vermelho) 16%, transparent);
+  color: #ff9b98;
+}
+
+/* Cartao padrao das telas: fundo um pouco acima do fundo da pagina e borda discreta. */
+.cartao {
+  background: var(--app-cartao);
+  border: 1px solid var(--app-borda);
+  border-radius: 0.875rem;
+  padding: 1rem;
+}
+
+/* O Material desenha o mat-card com sombra; no escuro a borda le melhor que a sombra. */
+mat-card {
+  background: var(--app-cartao) !important;
+  border: 1px solid var(--app-borda);
+  border-radius: 0.875rem !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Camadas flutuantes no tema escuro.
+
+   O Material tira o dialogo do fundo so com elevacao (sombra). No escuro a sombra
+   praticamente some e o dialogo fica colado na pagina: e a borda clara e um veu
+   mais fechado que separam os dois.
+   --------------------------------------------------------------------------- */
+
+.mat-mdc-dialog-surface {
+  border: 1px solid var(--app-borda);
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 60%) !important;
+}
+
+.cdk-overlay-dark-backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.mat-mdc-menu-panel,
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel {
+  border: 1px solid var(--app-borda);
+}

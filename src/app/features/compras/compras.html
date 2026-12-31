@@ -1,0 +1,145 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Compras</mat-card-title>
+    <mat-card-subtitle>Entrada de mercadoria, custo medio e conta a pagar</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="barra">
+      <div class="navegacao-do-mes">
+        <button mat-icon-button (click)="mudarMes(-1)" matTooltip="Mes anterior">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <strong>{{ mes() | date: 'MMM/y' }}</strong>
+        <button mat-icon-button (click)="mudarMes(1)" matTooltip="Proximo mes">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+      <div class="resumo">
+        <small>Comprado no mes</small>
+        <strong>{{ totalDoMes() | currency: 'BRL' }}</strong>
+      </div>
+
+      <span class="espaco"></span>
+
+      @if (podeEditar) {
+        <button mat-flat-button (click)="abrirFormulario()">
+          <mat-icon>add_shopping_cart</mat-icon>
+          Lancar compra
+        </button>
+      }
+    </div>
+
+    @if (carregando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="lista">
+      @for (compra of compras(); track compra.id) {
+        <div class="compra" [class.cancelada]="compra.status === 'CANCELADA'">
+          <div class="cabecalho" (click)="alternarDetalhes(compra)">
+            <div class="data">
+              <strong>{{ compra.dataCompra | date: 'dd/MM' }}</strong>
+              <small>{{ compra.itens.length }} item(ns)</small>
+            </div>
+
+            <div class="quem">
+              <strong>{{ compra.fornecedorNome }}</strong>
+              <span>
+                @if (compra.numeroDocumento) {
+                  Nota {{ compra.numeroDocumento }} &middot;
+                }
+                {{ compra.formaPagamento }}
+                @if (compra.lancadaPor) {
+                  &middot; por {{ compra.lancadaPor }}
+                }
+              </span>
+            </div>
+
+            <div class="valor">
+              {{ compra.valorTotal | currency: 'BRL' }}
+              @if (compra.status === 'CANCELADA') {
+                <span class="situacao CANCELADO">Cancelada</span>
+              }
+            </div>
+
+            <button mat-icon-button aria-label="Ver itens">
+              <mat-icon>{{ expandida() === compra.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+
+            @if (podeEditar && compra.status === 'FINALIZADA') {
+              <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Acoes da compra"
+                      (click)="$event.stopPropagation()">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="cancelar(compra)">
+                  <mat-icon>undo</mat-icon>
+                  <span>Estornar compra</span>
+                </button>
+              </mat-menu>
+            }
+          </div>
+
+          @if (expandida() === compra.id) {
+            <div class="itens">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th class="numero">Qtd</th>
+                    <th class="numero">Custo da nota</th>
+                    <th class="numero">Custo com rateio</th>
+                    <th class="numero">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of compra.itens; track item.id) {
+                    <tr>
+                      <td>{{ item.produtoNome }}</td>
+                      <td class="numero">{{ item.quantidade }}</td>
+                      <td class="numero">{{ item.custoUnitario | currency: 'BRL' }}</td>
+                      <td class="numero destaque">{{ item.custoRateado | currency: 'BRL' }}</td>
+                      <td class="numero">{{ item.subtotal | currency: 'BRL' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+
+              <div class="fechamento">
+                <span>Produtos {{ compra.valorProdutos | currency: 'BRL' }}</span>
+                @if (compra.frete > 0) {
+                  <span>Frete {{ compra.frete | currency: 'BRL' }}</span>
+                }
+                @if (compra.desconto > 0) {
+                  <span>Desconto -{{ compra.desconto | currency: 'BRL' }}</span>
+                }
+                <strong>Total {{ compra.valorTotal | currency: 'BRL' }}</strong>
+              </div>
+
+              @if (compra.observacoes) {
+                <p class="observacao">{{ compra.observacoes }}</p>
+              }
+
+              <p class="nota">
+                O "custo com rateio" e o que entrou no custo medio do produto: o preco da
+                nota mais a parte do frete e do desconto que cabe a este item.
+              </p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (!carregando() && compras().length === 0) {
+      <p class="vazio">Nenhuma compra lancada nesse mes.</p>
+    } @else if (!carregando()) {
+      <p class="total">
+        {{ quantidadeValida() }} compra(s) &middot;
+        total <strong>{{ totalDoMes() | currency: 'BRL' }}</strong>
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

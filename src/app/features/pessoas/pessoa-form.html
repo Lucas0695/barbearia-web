@@ -1,0 +1,74 @@
+<h2 mat-dialog-title>{{ titulo }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="formulario" class="campos">
+    <mat-form-field appearance="outline">
+      <mat-label>Nome</mat-label>
+      <input matInput formControlName="nome" />
+      @if (formulario.controls.nome.touched && formulario.controls.nome.invalid) {
+        <mat-error>Informe o nome</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>CPF ou CNPJ</mat-label>
+      <input matInput formControlName="documento" (blur)="conferirDocumento()"
+             placeholder="000.000.000-00 ou 00.000.000/0000-00" inputmode="numeric" />
+      <mat-hint>Opcional. Pode digitar com mascara</mat-hint>
+    </mat-form-field>
+
+    @if (avisoDeDocumento(); as aviso) {
+      <p class="aviso">
+        <mat-icon>info</mat-icon>
+        {{ aviso }}
+      </p>
+    }
+
+    <mat-checkbox formControlName="outroPapel">{{ rotuloDoOutroPapel }}</mat-checkbox>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Telefone</mat-label>
+      <input matInput formControlName="telefone" (blur)="conferirTelefone()"
+             placeholder="(44) 99999-8888" inputmode="tel" />
+      <mat-hint>Pode digitar com mascara; o sistema guarda so os numeros</mat-hint>
+    </mat-form-field>
+
+    @if (avisoDeTelefone()) {
+      <p class="aviso">
+        <mat-icon>info</mat-icon>
+        Ja existe outro cadastro com esse telefone. Da para salvar assim mesmo.
+      </p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>E-mail</mat-label>
+      <input matInput type="email" formControlName="email" />
+      @if (formulario.controls.email.invalid && formulario.controls.email.touched) {
+        <mat-error>E-mail invalido</mat-error>
+      }
+    </mat-form-field>
+
+    @if (!ehFornecedor) {
+      <mat-form-field appearance="outline">
+        <mat-label>Nascimento</mat-label>
+        <input matInput [matDatepicker]="seletor" formControlName="dataNascimento" />
+        <mat-datepicker-toggle matIconSuffix [for]="seletor" />
+        <mat-datepicker #seletor />
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Observacoes</mat-label>
+      <textarea matInput formControlName="observacoes" rows="3"></textarea>
+    </mat-form-field>
+
+    @if (erroDaApi(); as erro) {
+      <p class="erro">{{ erro }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="salvando()">Cancelar</button>
+  <button mat-flat-button (click)="salvar()" [disabled]="salvando()">Salvar</button>
+</mat-dialog-actions>

@@ -1,0 +1,215 @@
+<header class="cabecalho">
+  <div>
+    <h1>{{ saudacao() }}, {{ perfil()?.nome }}</h1>
+    <p class="data">
+      {{ dia() | date: "EEEE, d 'de' MMMM 'de' y" }}
+      @if (painel()?.profissionalNome) {
+        &middot; agenda de <strong>{{ painel()?.profissionalNome }}</strong>
+      } @else if (painel(); as p) {
+        @if (p.podeTrocarProfissional) {
+          &middot; barbearia inteira
+        }
+      }
+    </p>
+  </div>
+
+  <div class="controles">
+    @if (painel()?.podeTrocarProfissional) {
+      <mat-form-field appearance="outline" class="filtro">
+        <mat-label>Profissional</mat-label>
+        <mat-select [formControl]="filtroDeProfissional">
+          <mat-option [value]="0">Todos</mat-option>
+          @for (p of painel()?.profissionais ?? []; track p.id) {
+            <mat-option [value]="p.id">{{ p.nome }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <div class="navegacao">
+      <button mat-icon-button (click)="mudarDia(-1)" matTooltip="Dia anterior">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <button mat-button (click)="irParaHoje()" [disabled]="ehHoje()">Hoje</button>
+      <button mat-icon-button (click)="mudarDia(1)" matTooltip="Proximo dia">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  </div>
+</header>
+
+@if (carregando()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (erro()) {
+  <p class="vazio">{{ erro() }}</p>
+}
+
+@if (painel(); as p) {
+  <section class="indicadores">
+    @if (p.agendamentos; as i) {
+      <article class="cartao indicador">
+        <span class="rotulo"><mat-icon>event</mat-icon> Agendamentos {{ ehHoje() ? 'hoje' : 'no dia' }}</span>
+        <strong class="valor">{{ i.valor }}</strong>
+        <span class="variacao" [class.sobe]="(i.variacaoPercentual ?? 0) > 0"
+              [class.desce]="(i.variacaoPercentual ?? 0) < 0">
+          @if (i.variacaoPercentual === null) {
+            <span class="neutro">nenhum no dia anterior</span>
+          } @else {
+            <mat-icon>{{ i.variacaoPercentual >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            {{ i.variacaoPercentual }}% vs. dia anterior
+          }
+        </span>
+      </article>
+    }
+
+    @if (p.faturamento; as i) {
+      <article class="cartao indicador">
+        <span class="rotulo"><mat-icon>payments</mat-icon> Faturamento</span>
+        <strong class="valor">{{ i.valor | currency: 'BRL' }}</strong>
+        <span class="variacao" [class.sobe]="(i.variacaoPercentual ?? 0) > 0"
+              [class.desce]="(i.variacaoPercentual ?? 0) < 0">
+          @if (i.variacaoPercentual === null) {
+            <span class="neutro">sem venda no dia anterior</span>
+          } @else {
+            <mat-icon>{{ i.variacaoPercentual >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            {{ i.variacaoPercentual }}% vs. dia anterior
+          }
+        </span>
+      </article>
+    }
+
+    @if (p.clientesNovos; as i) {
+      <article class="cartao indicador">
+        <span class="rotulo"><mat-icon>person_add</mat-icon> Clientes novos</span>
+        <strong class="valor">{{ i.valor }}</strong>
+        <span class="variacao" [class.sobe]="(i.variacaoPercentual ?? 0) > 0"
+              [class.desce]="(i.variacaoPercentual ?? 0) < 0">
+          @if (i.variacaoPercentual === null) {
+            <span class="neutro">nenhum no dia anterior</span>
+          } @else {
+            <mat-icon>{{ i.variacaoPercentual >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            {{ i.variacaoPercentual }}% vs. dia anterior
+          }
+        </span>
+      </article>
+    }
+
+    @if (p.profissionaisAtivos !== null) {
+      <article class="cartao indicador">
+        <span class="rotulo"><mat-icon>badge</mat-icon> Barbeiros ativos</span>
+        <strong class="valor">{{ p.profissionaisAtivos }}</strong>
+        <span class="variacao">
+          <span class="neutro">de {{ p.profissionaisCadastrados }} cadastrados</span>
+        </span>
+      </article>
+    }
+  </section>
+
+  <div class="colunas">
+    <div class="coluna-principal">
+      @if (p.agendaDoDia; as agenda) {
+        <section class="cartao">
+          <header class="titulo-do-bloco">
+            <h2>Agenda {{ ehHoje() ? 'de hoje' : 'do dia' }}</h2>
+            <button mat-button class="ver-mais" (click)="abrirAgendaDoDia()">
+              Ver completa <mat-icon>chevron_right</mat-icon>
+            </button>
+          </header>
+
+          @if (agenda.length === 0) {
+            <p class="vazio">Nenhum horario marcado nesse dia.</p>
+          } @else {
+            <ul class="lista-agenda">
+              @for (item of agenda; track item.id) {
+                <li>
+                  <span class="hora">{{ apenasHora(item.inicio) }}</span>
+                  <span class="quem">
+                    <strong>{{ item.clienteNome }}</strong>
+                    <small>{{ item.servicoNome }} &middot; {{ item.profissionalNome }}</small>
+                  </span>
+                  <span class="preco">{{ item.servicoPreco | currency: 'BRL' }}</span>
+                  <span class="situacao" [class]="item.status">{{ rotuloDoStatus(item.status) }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      @if (p.faturamentoPorHora; as horas) {
+        <section class="cartao">
+          <header class="titulo-do-bloco">
+            <h2>Faturamento por hora</h2>
+            <span class="total-do-grafico">{{ p.faturamento?.valor ?? 0 | currency: 'BRL' }}</span>
+          </header>
+
+          @if (maiorFaturamento() === 0) {
+            <p class="vazio">Nenhuma venda lancada nesse dia ainda.</p>
+          } @else {
+            <div class="grafico">
+              @for (h of horas; track h.hora) {
+                <div class="coluna-do-grafico"
+                     [matTooltip]="(h.total | currency: 'BRL') + ' as ' + h.hora + 'h'">
+                  <div class="barra" [style.height]="alturaDaBarra(h.total)"
+                       [class.vazia]="h.total === 0"></div>
+                  <span class="hora">{{ h.hora }}h</span>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+
+    <div class="coluna-lateral">
+      @if (p.agendaDoDia) {
+        <section class="cartao">
+          <header class="titulo-do-bloco">
+            <h2>Proximos horarios</h2>
+          </header>
+
+          @if (proximos().length === 0) {
+            <p class="vazio">Nada mais marcado por hoje.</p>
+          } @else {
+            <ul class="lista-proximos">
+              @for (item of proximos(); track item.id) {
+                <li>
+                  <span class="hora">{{ apenasHora(item.inicio) }}</span>
+                  <span class="quem">
+                    <strong>{{ item.clienteNome }}</strong>
+                    <small>{{ item.servicoNome }}</small>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      @if (acoes().length > 0) {
+        <section class="cartao">
+          <header class="titulo-do-bloco">
+            <h2>Atalhos</h2>
+          </header>
+
+          <div class="atalhos">
+            @for (acao of acoes(); track acao.rota) {
+              <button type="button" class="atalho" (click)="executar(acao)">
+                <mat-icon>{{ acao.icone }}</mat-icon>
+                <span>{{ acao.titulo }}</span>
+              </button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </div>
+
+  @if (!p.agendamentos && !p.faturamento && !p.clientesNovos && !p.agendaDoDia) {
+    <p class="vazio">
+      Nenhuma tela liberada para voce ainda. Peca ao responsavel da barbearia.
+    </p>
+  }
+}

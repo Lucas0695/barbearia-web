@@ -1,0 +1,69 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Auditoria</mat-card-title>
+    <mat-card-subtitle>Quem mexeu num registro, quando, e de que valor para qual.</mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="formulario" class="busca" (ngSubmit)="buscar()">
+      <mat-form-field appearance="outline">
+        <mat-label>O que</mat-label>
+        <mat-select formControlName="entidade">
+          @for (entidade of entidades; track entidade) {
+            <mat-option [value]="entidade">{{ entidade }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Numero do registro</mat-label>
+        <input matInput type="number" min="1" formControlName="id" />
+        <mat-hint>O id que aparece na lista da tela correspondente.</mat-hint>
+      </mat-form-field>
+
+      <button mat-flat-button type="submit" [disabled]="carregando()">
+        <mat-icon>search</mat-icon>
+        Ver historico
+      </button>
+    </form>
+
+    @if (carregando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    @if (erro()) {
+      <p class="vazio">{{ erro() }}</p>
+    }
+
+    <div class="linha-do-tempo">
+      @for (revisao of revisoes(); track revisao.revisao) {
+        <div class="revisao">
+          <div class="cabecalho">
+            <span class="operacao" [class]="revisao.operacao.toLowerCase()">
+              {{ revisao.operacao }}
+            </span>
+            <strong>{{ revisao.usuarioNome ?? 'sistema' }}</strong>
+            <span class="quando">{{ revisao.dataHora.slice(0, 16).replace('T', ' ') }}</span>
+          </div>
+
+          <table class="mudancas">
+            <tbody>
+              @for (campo of camposDe(revisao); track campo) {
+                <tr>
+                  <td class="campo">{{ campo }}</td>
+                  <td class="de">{{ formatar(revisao.alteracoes[campo].de) }}</td>
+                  <td class="seta">&rarr;</td>
+                  <td class="para">{{ formatar(revisao.alteracoes[campo].para) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    @if (buscou() && !carregando() && !erro() && revisoes().length === 0) {
+      <p class="vazio">Nenhuma alteracao registrada para esse registro.</p>
+    }
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,73 @@
+/* Cartoes do fechamento: quebram sozinhos no celular. */
+.painel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container);
+
+  strong {
+    font-size: 1.25rem;
+  }
+
+  small {
+    font-size: 0.75rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.bloco.destaque {
+  background: var(--mat-sys-secondary-container);
+}
+
+.rotulo {
+  font-size: 0.75rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.entrada {
+  color: #2e7d32;
+}
+
+.saida {
+  color: var(--mat-sys-error);
+}
+
+.vencido,
+.atraso {
+  color: var(--mat-sys-error);
+}
+
+.atraso,
+.parcela {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.parcela {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.navegacao-do-mes {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.periodo {
+  min-width: 6rem;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.filtro {
+  min-width: 10rem;
+}

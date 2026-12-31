@@ -1,0 +1,120 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Agenda</mat-card-title>
+    @if (presoNaPropriaAgenda) {
+      <mat-card-subtitle>Seus horarios - {{ nomeDoProfissional }}</mat-card-subtitle>
+    }
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="barra">
+      <div class="navegacao-do-dia">
+        <button mat-icon-button (click)="mudarDia(-1)" matTooltip="Dia anterior">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+
+        <mat-form-field appearance="outline" class="campo-do-dia">
+          <input matInput [matDatepicker]="seletor" [value]="dia()"
+                 (dateChange)="escolherDia($event.value)" />
+          <mat-datepicker-toggle matIconSuffix [for]="seletor" />
+          <mat-datepicker #seletor />
+        </mat-form-field>
+
+        <button mat-icon-button (click)="mudarDia(1)" matTooltip="Proximo dia">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+
+        <button mat-button (click)="irParaHoje()">Hoje</button>
+      </div>
+
+      @if (!presoNaPropriaAgenda) {
+        <mat-form-field appearance="outline" class="filtro">
+          <mat-label>Profissional</mat-label>
+          <mat-select [formControl]="filtroDeProfissional">
+            <mat-option [value]="null">Todos</mat-option>
+            @for (profissional of profissionais(); track profissional.id) {
+              <mat-option [value]="profissional.id">{{ profissional.nome }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      @if (podeEditar) {
+        <button mat-flat-button (click)="abrirFormulario(null)">
+          <mat-icon>add</mat-icon>
+          Marcar horario
+        </button>
+      }
+    </div>
+
+    @if (carregando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="horarios">
+      @for (item of agendamentos(); track item.id) {
+        <div class="horario" [class]="classeDoStatus(item.status)">
+          <div class="hora">
+            <strong>{{ apenasHora(item.inicio) }}</strong>
+            <small>ate {{ apenasHora(item.fim) }}</small>
+          </div>
+
+          <div class="detalhes">
+            <strong>{{ item.clienteNome }}</strong>
+            <span>{{ item.servicoNome }} &middot; {{ item.profissionalNome }}</span>
+            @if (item.observacoes) {
+              <small class="observacao">{{ item.observacoes }}</small>
+            }
+          </div>
+
+          <div class="valor">
+            {{ item.servicoPreco | currency: 'BRL' }}
+            <span class="etiqueta-status">{{ rotuloDoStatus(item.status) }}</span>
+          </div>
+
+          @if (podeEditar) {
+            <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Acoes do horario">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="alterarStatus(item, 'CONFIRMADO')">
+                <mat-icon>event_available</mat-icon>
+                <span>Confirmar</span>
+              </button>
+              <button mat-menu-item (click)="lancarVenda(item)">
+                <mat-icon>point_of_sale</mat-icon>
+                <span>Lancar venda</span>
+              </button>
+              <button mat-menu-item (click)="alterarStatus(item, 'CONCLUIDO')">
+                <mat-icon>check_circle</mat-icon>
+                <span>Marcar como atendido (sem venda)</span>
+              </button>
+              <button mat-menu-item (click)="alterarStatus(item, 'FALTOU')">
+                <mat-icon>person_off</mat-icon>
+                <span>Nao apareceu</span>
+              </button>
+              <button mat-menu-item (click)="abrirFormulario(item)">
+                <mat-icon>edit_calendar</mat-icon>
+                <span>Reagendar</span>
+              </button>
+              <button mat-menu-item (click)="cancelar(item)">
+                <mat-icon>cancel</mat-icon>
+                <span>Cancelar</span>
+              </button>
+            </mat-menu>
+          }
+        </div>
+      }
+    </div>
+
+    @if (!carregando() && agendamentos().length === 0) {
+      <p class="vazio">Nenhum horario marcado nesse dia.</p>
+    } @else if (!carregando()) {
+      <p class="total">
+        {{ agendamentos().length }} horario(s) &middot;
+        previsto <strong>{{ totalPrevisto() | currency: 'BRL' }}</strong>
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

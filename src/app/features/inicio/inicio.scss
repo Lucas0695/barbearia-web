@@ -1,0 +1,326 @@
+:host {
+  display: block;
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .data {
+    margin: 0.25rem 0 0;
+    color: var(--app-texto-fraco);
+    font-size: 0.875rem;
+    // So a primeira letra: "capitalize" viraria "Domingo, 13 De Setembro De 2026".
+    &::first-letter {
+      text-transform: uppercase;
+    }
+
+    strong {
+      color: var(--app-dourado);
+      font-weight: 500;
+    }
+  }
+}
+
+.controles {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filtro {
+  min-width: 11rem;
+
+  // O seletor nao valida nada; o espaco do subscript so empurraria a barra para baixo.
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
+
+.navegacao {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--app-borda);
+  border-radius: 0.625rem;
+  background: var(--app-cartao);
+}
+
+/* --- cartoes de numero ----------------------------------------------------- */
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  .rotulo {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--app-texto-fraco);
+    font-size: 0.8125rem;
+
+    mat-icon {
+      color: var(--app-dourado);
+      font-size: 1.125rem;
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  .valor {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .variacao {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--app-texto-fraco);
+
+    mat-icon {
+      font-size: 1rem;
+      width: 1rem;
+      height: 1rem;
+    }
+  }
+
+  .variacao.sobe {
+    color: var(--app-verde);
+  }
+
+  .variacao.desce {
+    color: var(--app-vermelho);
+  }
+
+  .neutro {
+    color: var(--app-texto-fraco);
+  }
+}
+
+/* --- colunas --------------------------------------------------------------- */
+
+.colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.coluna-principal,
+.coluna-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.titulo-do-bloco {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+// O mat-button move o icone para antes do texto; aqui a seta tem que vir depois.
+.ver-mais mat-icon {
+  order: 2;
+  margin: 0 0 0 0.25rem;
+}
+
+.total-do-grafico {
+  color: var(--app-dourado);
+  font-weight: 600;
+}
+
+/* --- agenda do dia --------------------------------------------------------- */
+
+.lista-agenda,
+.lista-proximos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lista-agenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.625rem 0;
+}
+
+/* Separador entre linhas, menos antes da primeira. */
+.lista-agenda li + li,
+.lista-proximos li + li {
+  border-top: 1px solid var(--app-borda);
+}
+
+.lista-agenda .hora,
+.lista-proximos .hora {
+  min-width: 3rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--app-dourado);
+}
+
+.quem {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    font-weight: 500;
+  }
+
+  small {
+    color: var(--app-texto-fraco);
+    font-size: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.preco {
+  white-space: nowrap;
+  color: var(--app-texto-fraco);
+  font-size: 0.875rem;
+}
+
+.lista-proximos li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+/* --- grafico de faturamento ------------------------------------------------ */
+
+.grafico {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.375rem;
+  height: 11rem;
+  padding-top: 0.5rem;
+}
+
+.coluna-do-grafico {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  height: 100%;
+  min-width: 0;
+
+  .hora {
+    color: var(--app-texto-fraco);
+    font-size: 0.6875rem;
+  }
+}
+
+.barra {
+  width: 100%;
+  max-width: 2.25rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: linear-gradient(180deg, var(--app-dourado), var(--app-dourado-escuro));
+}
+
+/* Hora sem venda: um tracinho apagado, para a hora nao sumir do eixo. */
+.barra.vazia {
+  background: var(--app-borda);
+}
+
+/* --- atalhos --------------------------------------------------------------- */
+
+.atalhos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.625rem;
+}
+
+.atalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.875rem 0.5rem;
+  border: 1px solid var(--app-borda);
+  border-radius: 0.75rem;
+  background: var(--app-cartao-alto);
+  color: var(--app-texto);
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: center;
+  cursor: pointer;
+
+  mat-icon {
+    color: var(--app-dourado);
+  }
+
+  &:hover {
+    border-color: var(--app-dourado);
+    background: color-mix(in srgb, var(--app-dourado) 8%, var(--app-cartao-alto));
+  }
+}
+
+/* No celular tudo vira uma coluna so - a lateral desce para baixo da agenda. */
+@media (max-width: 900px) {
+  .colunas {
+    grid-template-columns: 1fr;
+  }
+
+  .cabecalho {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .controles {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .filtro {
+    flex: 1 1 9rem;
+    min-width: 9rem;
+  }
+
+  .lista-agenda li {
+    flex-wrap: wrap;
+  }
+
+  .preco {
+    order: 3;
+  }
+}

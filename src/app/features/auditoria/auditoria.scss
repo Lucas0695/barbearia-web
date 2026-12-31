@@ -1,0 +1,90 @@
+.busca {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+
+  mat-form-field {
+    flex: 0 1 14rem;
+  }
+
+  button {
+    margin-top: 0.5rem;
+  }
+}
+
+.linha-do-tempo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.revisao {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-surface-container);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.operacao {
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.6875rem;
+  background: var(--mat-sys-surface-variant);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.operacao.criacao {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.operacao.exclusao {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.quando {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+}
+
+.mudancas {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  td {
+    padding: 0.125rem 0.5rem 0.125rem 0;
+    vertical-align: top;
+  }
+}
+
+.campo {
+  width: 10rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* O valor antigo riscado deixa a mudanca obvia sem precisar comparar coluna. */
+.de {
+  text-decoration: line-through;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.seta {
+  width: 1.5rem;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.para {
+  font-weight: 500;
+}

@@ -1,0 +1,11 @@
+/* Estilos de listagem sao globais (src/styles.scss); aqui so o que e desta tela. */
+.busca {
+  flex: 1 1 20rem;
+}
+
+.codigo,
+.percentual {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--mat-sys-on-surface-variant);
+}

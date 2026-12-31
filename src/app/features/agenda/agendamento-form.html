@@ -1,0 +1,78 @@
+<h2 mat-dialog-title>{{ agendamento ? 'Reagendar' : 'Novo horario' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="formulario" class="campos">
+    <mat-form-field appearance="outline">
+      <mat-label>Cliente</mat-label>
+      <mat-select formControlName="clienteId">
+        @for (cliente of clientes(); track cliente.id) {
+          <mat-option [value]="cliente.id">{{ cliente.nome }}</mat-option>
+        }
+      </mat-select>
+      @if (formulario.controls.clienteId.touched && formulario.controls.clienteId.invalid) {
+        <mat-error>Escolha o cliente</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Profissional</mat-label>
+      <mat-select formControlName="profissionalId">
+        @for (profissional of profissionais(); track profissional.id) {
+          <mat-option [value]="profissional.id">{{ profissional.nome }}</mat-option>
+        }
+      </mat-select>
+      @if (formulario.controls.profissionalId.touched && formulario.controls.profissionalId.invalid) {
+        <mat-error>Escolha o profissional</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Servico</mat-label>
+      <mat-select formControlName="servicoId">
+        @for (servico of servicos(); track servico.id) {
+          <mat-option [value]="servico.id">
+            {{ servico.nome }} ({{ servico.duracaoMinutos }} min)
+          </mat-option>
+        }
+      </mat-select>
+      @if (formulario.controls.servicoId.touched && formulario.controls.servicoId.invalid) {
+        <mat-error>Escolha o servico</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="lado-a-lado">
+      <mat-form-field appearance="outline">
+        <mat-label>Dia</mat-label>
+        <input matInput [matDatepicker]="seletor" formControlName="dia" />
+        <mat-datepicker-toggle matIconSuffix [for]="seletor" />
+        <mat-datepicker #seletor />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Hora</mat-label>
+        <input matInput type="time" formControlName="hora" />
+      </mat-form-field>
+    </div>
+
+    @if (previsaoDeTermino(); as previsao) {
+      <p class="previsao">
+        Termina por volta das <strong>{{ previsao.fim }}</strong>
+        ({{ previsao.duracao }} min de servico).
+      </p>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Observacoes</mat-label>
+      <input matInput formControlName="observacoes" />
+    </mat-form-field>
+
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="salvando()">Cancelar</button>
+  <button mat-flat-button (click)="salvar()" [disabled]="salvando()">Salvar</button>
+</mat-dialog-actions>

@@ -1,0 +1,130 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Produtos e estoque</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <div class="barra">
+      <mat-form-field appearance="outline" class="busca">
+        <mat-label>Buscar por nome ou codigo de barras</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [formControl]="busca" />
+      </mat-form-field>
+
+      <mat-slide-toggle [checked]="soEstoqueBaixo()"
+                        (change)="alternarEstoqueBaixo($event.checked)">
+        So repor
+      </mat-slide-toggle>
+
+      <mat-slide-toggle [checked]="incluirInativos()"
+                        (change)="alternarInativos($event.checked)">
+        Mostrar inativos
+      </mat-slide-toggle>
+
+      @if (podeEditar) {
+        <button mat-flat-button (click)="abrirFormulario(null)">
+          <mat-icon>add</mat-icon>
+          Novo produto
+        </button>
+      }
+    </div>
+
+    @if (carregando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="rolagem">
+      <table mat-table [dataSource]="produtos()">
+        <ng-container matColumnDef="nome">
+          <th mat-header-cell *matHeaderCellDef>Produto</th>
+          <td mat-cell *matCellDef="let p">
+            {{ p.nome }}
+            @if (p.codigoBarras) {
+              <small class="codigo">{{ p.codigoBarras }}</small>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="precoVenda">
+          <th mat-header-cell *matHeaderCellDef class="numero">Venda</th>
+          <td mat-cell *matCellDef="let p" class="numero">{{ p.precoVenda | currency: 'BRL' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="precoCusto">
+          <th mat-header-cell *matHeaderCellDef class="numero">Custo medio</th>
+          <td mat-cell *matCellDef="let p" class="numero">{{ p.precoCusto | currency: 'BRL' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="margem">
+          <th mat-header-cell *matHeaderCellDef class="numero">Margem</th>
+          <td mat-cell *matCellDef="let p" class="numero">
+            {{ p.margem | currency: 'BRL' }}
+            @if (p.margemPercentual !== null) {
+              <small class="percentual">{{ p.margemPercentual }}%</small>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estoque">
+          <th mat-header-cell *matHeaderCellDef class="numero">Estoque</th>
+          <td mat-cell *matCellDef="let p" class="numero">
+            @if (p.estoqueBaixo) {
+              <span class="etiqueta alerta" matTooltip="No minimo ou abaixo dele">
+                {{ p.estoque }}
+              </span>
+            } @else {
+              {{ p.estoque }}
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="situacao">
+          <th mat-header-cell *matHeaderCellDef>Situacao</th>
+          <td mat-cell *matCellDef="let p">
+            @if (p.ativo) {
+              <span class="etiqueta ativo">Ativo</span>
+            } @else {
+              <span class="etiqueta inativo">Inativo</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef aria-label="Acoes"></th>
+          <td mat-cell *matCellDef="let p" class="acoes">
+            @if (podeEditar) {
+              <button mat-icon-button (click)="abrirMovimentacao(p)" matTooltip="Movimentar estoque">
+                <mat-icon>inventory</mat-icon>
+              </button>
+              <button mat-icon-button (click)="abrirFormulario(p)" matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (p.ativo) {
+                <button mat-icon-button (click)="inativar(p)" matTooltip="Desativar">
+                  <mat-icon>block</mat-icon>
+                </button>
+              } @else {
+                <button mat-icon-button (click)="reativar(p)" matTooltip="Reativar">
+                  <mat-icon>check_circle</mat-icon>
+                </button>
+              }
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="colunas"></tr>
+        <tr mat-row *matRowDef="let linha; columns: colunas"></tr>
+      </table>
+    </div>
+
+    @if (!carregando() && produtos().length === 0) {
+      <p class="vazio">
+        @if (soEstoqueBaixo()) {
+          Nenhum produto precisa de reposicao.
+        } @else {
+          Nenhum produto cadastrado ainda.
+        }
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

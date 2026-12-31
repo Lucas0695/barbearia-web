@@ -1,0 +1,142 @@
+<h2 mat-dialog-title>Lancar compra</h2>
+
+<mat-dialog-content>
+  @if (semFornecedor()) {
+    <p class="aviso">
+      <mat-icon>info</mat-icon>
+      Nenhum fornecedor ativo cadastrado. Cadastre o fornecedor primeiro, na tela de
+      Fornecedores.
+    </p>
+  }
+
+  <form [formGroup]="formulario" class="campos">
+    <div class="linha">
+      <mat-form-field appearance="outline" class="largo">
+        <mat-label>Fornecedor</mat-label>
+        <mat-select formControlName="fornecedorId">
+          @for (f of fornecedores(); track f.id) {
+            <mat-option [value]="f.id">
+              {{ f.nome }}
+              @if (f.documentoFormatado) {
+                &nbsp;<small>({{ f.documentoFormatado }})</small>
+              }
+            </mat-option>
+          }
+        </mat-select>
+        @if (formulario.controls.fornecedorId.touched && formulario.controls.fornecedorId.invalid) {
+          <mat-error>Escolha o fornecedor</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nota / pedido</mat-label>
+        <input matInput formControlName="numeroDocumento" placeholder="NF-1234" />
+      </mat-form-field>
+    </div>
+
+    <div class="linha">
+      <mat-form-field appearance="outline">
+        <mat-label>Data da compra</mat-label>
+        <input matInput [matDatepicker]="seletor" formControlName="dataCompra" />
+        <mat-datepicker-toggle matIconSuffix [for]="seletor" />
+        <mat-datepicker #seletor />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Forma de pagamento</mat-label>
+        <mat-select formControlName="formaPagamento">
+          @for (forma of formas; track forma) {
+            <mat-option [value]="forma">{{ forma }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>A compra ja entra como paga no financeiro</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <h3>Itens</h3>
+
+    <div formArrayName="itens" class="itens">
+      @for (grupo of itens.controls; track $index; let i = $index) {
+        <div class="item" [formGroupName]="i">
+          <mat-form-field appearance="outline" class="largo">
+            <mat-label>Produto</mat-label>
+            <mat-select formControlName="produtoId" (selectionChange)="aoEscolherProduto(i, $event.value)">
+              @for (p of produtos(); track p.id) {
+                <mat-option [value]="p.id">{{ p.nome }}</mat-option>
+              }
+            </mat-select>
+            @if (estoqueAtual(i) !== null) {
+              <mat-hint>Em estoque: {{ estoqueAtual(i) }}</mat-hint>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="estreito">
+            <mat-label>Qtd</mat-label>
+            <input matInput type="number" formControlName="quantidade" min="1" max="9999" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="medio">
+            <mat-label>Custo unitario</mat-label>
+            <input matInput type="number" formControlName="custoUnitario" min="0" step="0.01" />
+            <span matTextPrefix>R$&nbsp;</span>
+          </mat-form-field>
+
+          <span class="subtotal">{{ subtotal(i) | currency: 'BRL' }}</span>
+
+          <button mat-icon-button type="button" (click)="removerItem(i)"
+                  [disabled]="itens.length === 1" matTooltip="Remover item">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    <button mat-button type="button" (click)="adicionarItem()">
+      <mat-icon>add</mat-icon>
+      Adicionar produto
+    </button>
+
+    <div class="linha">
+      <mat-form-field appearance="outline">
+        <mat-label>Frete</mat-label>
+        <input matInput type="number" formControlName="frete" min="0" step="0.01" />
+        <span matTextPrefix>R$&nbsp;</span>
+        <mat-hint>Rateado no custo dos itens</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Desconto</mat-label>
+        <input matInput type="number" formControlName="desconto" min="0" step="0.01" />
+        <span matTextPrefix>R$&nbsp;</span>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Observacoes</mat-label>
+      <textarea matInput formControlName="observacoes" rows="2"></textarea>
+    </mat-form-field>
+
+    <div class="fechamento">
+      <span>Produtos <strong>{{ valores().produtos | currency: 'BRL' }}</strong></span>
+      <span>Frete <strong>{{ valores().frete | currency: 'BRL' }}</strong></span>
+      <span>Desconto <strong>-{{ valores().desconto | currency: 'BRL' }}</strong></span>
+      <span class="total">Total <strong>{{ valores().total | currency: 'BRL' }}</strong></span>
+    </div>
+
+    <p class="nota">
+      Ao salvar, a mercadoria entra no estoque, o custo medio de cada produto e recalculado
+      com o frete rateado, e a conta a pagar e lancada ja quitada na data da compra.
+    </p>
+
+    @if (erroDaApi(); as erro) {
+      <p class="erro">{{ erro }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="salvando()">Cancelar</button>
+  <button mat-flat-button (click)="salvar()" [disabled]="salvando() || semFornecedor()">
+    Lancar compra
+  </button>
+</mat-dialog-actions>

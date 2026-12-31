@@ -1,0 +1,92 @@
+<mat-sidenav-container class="casca">
+  <mat-sidenav [mode]="telaPequena() ? 'over' : 'side'"
+               [opened]="telaPequena() ? gavetaAberta() : true"
+               (closedStart)="gavetaAberta.set(false)">
+    <div class="marca">
+      <mat-icon>content_cut</mat-icon>
+      <span>Barbearia</span>
+    </div>
+
+    <mat-nav-list>
+      <a mat-list-item routerLink="/inicio" routerLinkActive="ativo" (click)="aoNavegar()">
+        <mat-icon matListItemIcon>home</mat-icon>
+        <span matListItemTitle>Inicio</span>
+      </a>
+
+      @for (item of itens(); track item.rota) {
+        @if (item.pronta) {
+          <a mat-list-item [routerLink]="item.rota" routerLinkActive="ativo" (click)="aoNavegar()">
+            <mat-icon matListItemIcon>{{ item.icone }}</mat-icon>
+            <span matListItemTitle>{{ item.titulo }}</span>
+          </a>
+        } @else {
+          <!-- Sem routerLink: a rota so existe na Fase 9B. Precisa ser <a> porque o
+               mat-nav-list so aplica o layout de item em ancoras. -->
+          <a mat-list-item class="em-breve" aria-disabled="true">
+            <mat-icon matListItemIcon>{{ item.icone }}</mat-icon>
+            <span matListItemTitle>{{ item.titulo }}</span>
+            <span matListItemMeta class="tag">em breve</span>
+          </a>
+        }
+      }
+
+      @if (podeGerenciarUsuarios()) {
+        <a mat-list-item routerLink="/usuarios" routerLinkActive="ativo" (click)="aoNavegar()">
+          <mat-icon matListItemIcon>manage_accounts</mat-icon>
+          <span matListItemTitle>Usuarios</span>
+        </a>
+        <a mat-list-item routerLink="/auditoria" routerLinkActive="ativo" (click)="aoNavegar()">
+          <mat-icon matListItemIcon>history</mat-icon>
+          <span matListItemTitle>Auditoria</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar>
+      @if (telaPequena()) {
+        <button mat-icon-button (click)="alternarGaveta()" aria-label="Abrir menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+
+      <span class="espaco"></span>
+
+      <div class="quem-esta-logado">
+        <strong>{{ perfil()?.nome }}</strong>
+        @if (perfil()?.profissionalNome) {
+          <!-- Quem atende se reconhece melhor pelo nome do profissional que pelo papel. -->
+          <small>{{ perfil()?.profissionalNome }}</small>
+        } @else {
+          <small>{{ perfil()?.role }}</small>
+        }
+      </div>
+
+      <button mat-icon-button [matMenuTriggerFor]="menuDoUsuario" aria-label="Conta">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+
+      <mat-menu #menuDoUsuario="matMenu">
+        <div class="cabecalho-do-menu">
+          <strong>{{ perfil()?.nome }}</strong>
+          <small>{{ perfil()?.role }}</small>
+        </div>
+        @if (ehMaster()) {
+          <a mat-menu-item routerLink="/empresas">
+            <mat-icon>storefront</mat-icon>
+            <span>Trocar de barbearia</span>
+          </a>
+        }
+        <button mat-menu-item (click)="sair()">
+          <mat-icon>logout</mat-icon>
+          <span>Sair</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="conteudo">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

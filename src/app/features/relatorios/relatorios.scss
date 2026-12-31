@@ -1,0 +1,234 @@
+.aba {
+  padding-top: 1rem;
+}
+
+.busca {
+  flex: 1 1 16rem;
+}
+
+.campo-de-data {
+  width: 9.5rem;
+
+  // O datepicker so precisa do valor; o subscript vazio come espaco a toa.
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
+
+.filtro {
+  min-width: 11rem;
+
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
+
+/* --- cartoes de numero ----------------------------------------------------- */
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+
+  .rotulo {
+    color: var(--app-texto-fraco);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .valor {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .detalhe {
+    color: var(--app-texto-fraco);
+    font-size: 0.75rem;
+  }
+}
+
+/* Precisa repor com item na lista: o numero vira alerta, nao decoracao. */
+.indicador.alerta .valor {
+  color: var(--app-vermelho);
+}
+
+/* --- blocos e tabelas ------------------------------------------------------ */
+
+.bloco {
+  margin-bottom: 1rem;
+
+  h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--app-borda);
+    color: var(--app-texto-fraco);
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--app-borda);
+  }
+
+  tfoot td {
+    border-top: 1px solid var(--app-outline, var(--app-borda));
+    border-bottom: none;
+    font-weight: 600;
+  }
+
+  .fraco {
+    color: var(--app-texto-fraco);
+  }
+
+  .destaque {
+    color: var(--app-dourado);
+    font-weight: 500;
+  }
+
+  .vermelho {
+    color: var(--app-vermelho);
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    font-size: 0.6875rem;
+  }
+}
+
+/* Produto inativo continua legivel, mas nao compete com o resto da lista. */
+tr.inativa td {
+  opacity: 0.55;
+}
+
+/* --- quebras --------------------------------------------------------------- */
+
+.quebras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.linha-de-quebra {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4375rem 0;
+  font-size: 0.875rem;
+
+  & + .linha-de-quebra {
+    border-top: 1px solid var(--app-borda);
+  }
+
+  span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    color: var(--app-dourado);
+    white-space: nowrap;
+  }
+
+  .fraco {
+    color: var(--app-texto-fraco);
+    font-size: 0.75rem;
+  }
+
+  .percentual {
+    min-width: 3.5rem;
+    text-align: right;
+    color: var(--app-texto-fraco);
+    font-size: 0.75rem;
+  }
+}
+
+.icone-do-tipo {
+  color: var(--app-texto-fraco);
+  font-size: 1rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* --- grafico por dia ------------------------------------------------------- */
+
+.grafico {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  height: 9rem;
+  overflow-x: auto;
+}
+
+.coluna-do-grafico {
+  display: flex;
+  // Cresce para preencher o mes inteiro, mas com poucos dias nao vira uma barra gigante.
+  flex: 1 1 1.75rem;
+  max-width: 4rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  height: 100%;
+
+  .dia {
+    color: var(--app-texto-fraco);
+    font-size: 0.625rem;
+    white-space: nowrap;
+  }
+}
+
+.barra-grafico {
+  width: 100%;
+  max-width: 1.75rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: linear-gradient(180deg, var(--app-dourado), var(--app-dourado-escuro));
+}
+
+.rodape {
+  margin: 0.5rem 0 0;
+  text-align: right;
+  color: var(--app-texto-fraco);
+  font-size: 0.75rem;
+}
+
+/* Na impressao, so o relatorio: menu, barra de filtros e botoes nao fazem sentido no papel. */
+@media print {
+  .barra,
+  .grafico {
+    display: none;
+  }
+
+  .indicadores,
+  .quebras {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

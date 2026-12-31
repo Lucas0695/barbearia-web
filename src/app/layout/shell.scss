@@ -1,0 +1,114 @@
+.casca {
+  height: 100dvh;
+  background: var(--app-fundo);
+}
+
+mat-sidenav {
+  width: 15rem;
+  background: var(--app-lateral);
+  border-right: 1px solid var(--app-borda);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1.25rem 1rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--app-borda);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
+
+  mat-icon {
+    color: var(--app-dourado);
+  }
+}
+
+// O item ativo ganha a faixa dourada a esquerda: no escuro, so mudar o fundo some.
+.ativo {
+  background: color-mix(in srgb, var(--app-dourado) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--app-dourado);
+
+  mat-icon,
+  [matListItemTitle] {
+    color: var(--app-dourado);
+  }
+}
+
+mat-nav-list a {
+  border-radius: 0.5rem;
+
+  mat-icon {
+    color: var(--app-texto-fraco);
+  }
+}
+
+.espaco {
+  flex: 1 1 auto;
+}
+
+mat-toolbar {
+  background: var(--app-lateral);
+  border-bottom: 1px solid var(--app-borda);
+  color: var(--app-texto);
+}
+
+.quem-esta-logado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+
+  strong {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  small {
+    color: var(--app-texto-fraco);
+    font-size: 0.6875rem;
+  }
+}
+
+.cabecalho-do-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--app-borda);
+
+  small {
+    color: var(--app-texto-fraco);
+  }
+}
+
+.conteudo {
+  padding: 1.25rem;
+  // Desconta a altura da toolbar para o scroll ficar so no conteudo.
+  height: calc(100dvh - 64px);
+  overflow: auto;
+  background: var(--app-fundo);
+}
+
+// Telas que ainda nao existem: aparecem no menu para dar nocao do sistema,
+// mas sem link - clicar levaria a uma rota inexistente.
+.em-breve {
+  opacity: 0.55;
+  cursor: default;
+  pointer-events: none;
+}
+
+.tag {
+  font-size: 0.6875rem;
+  color: var(--app-texto-fraco);
+}
+
+@media (max-width: 600px) {
+  .quem-esta-logado {
+    display: none;
+  }
+
+  .conteudo {
+    padding: 0.875rem;
+  }
+}
