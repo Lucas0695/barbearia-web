@@ -62,7 +62,7 @@
 
         <ng-container matColumnDef="pagamento">
           <th mat-header-cell *matHeaderCellDef>Pagamento</th>
-          <td mat-cell *matCellDef="let v">{{ v.formaPagamento }}</td>
+          <td mat-cell *matCellDef="let v">{{ formasDaVenda(v) }}</td>
         </ng-container>
 
         <ng-container matColumnDef="total">
@@ -105,13 +105,18 @@
           }
           <span class="destaque">Total</span>
           <strong class="destaque">{{ totalDoDia() | currency: 'BRL' }}</strong>
+          @if (taxasDoDia() > 0) {
+            <span class="lucro">Taxa da maquininha</span>
+            <strong class="lucro">-{{ taxasDoDia() | currency: 'BRL' }}</strong>
+          }
           <span class="lucro">Lucro bruto</span>
           <strong class="lucro">{{ lucroDoDia() | currency: 'BRL' }}</strong>
         </div>
 
         <p class="nota">
-          O lucro bruto desconta so o custo das mercadorias. Servico entra inteiro -
-          mao de obra nao e lancada como custo.
+          O lucro bruto desconta o custo das mercadorias e a taxa da maquininha. Servico entra
+          inteiro - mao de obra nao e lancada como custo. Mensalidade de pacote nao entra aqui:
+          aparece no Financeiro.
         </p>
       </div>
     }

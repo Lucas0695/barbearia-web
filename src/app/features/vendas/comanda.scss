@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 0.5rem;
   padding-top: 0.5rem;
-  min-width: min(46rem, 88vw);
+  min-width: min(46rem, calc(100vw - 6rem));
 }
 
 .lado-a-lado {
@@ -16,7 +16,6 @@
   }
 }
 
-.do-agendamento,
 .dica {
   margin: 0;
   padding: 0.5rem 0.75rem;
@@ -51,6 +50,53 @@
 
 .item .preco {
   flex: 0 0 8rem;
+}
+
+.no-pacote {
+  padding-top: 1.125rem;
+  text-align: center;
+  color: var(--app-verde);
+}
+
+.pacote {
+  flex-basis: 100%;
+  margin: -0.75rem 0 0.5rem;
+}
+
+.alerta-pacote {
+  margin: 0;
+  color: #ff9b98;
+  font-size: 0.8125rem;
+}
+
+.pagamentos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.pagamento {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+
+  mat-form-field {
+    flex: 1 1 8rem;
+    min-width: 0;
+    max-width: 14rem;
+  }
+
+  .preco {
+    flex: 0 1 7.5rem;
+  }
+
+  .restante {
+    flex: 0 0 7.5rem;
+    text-align: center;
+  }
 }
 
 .alerta-estoque {

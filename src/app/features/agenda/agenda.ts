@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -20,9 +21,12 @@ import { AuthService } from '../../core/auth/auth.service';
 import { AgendamentoService } from '../../core/api/agendamento.service';
 import { ProfissionalService } from '../../core/api/profissional.service';
 import { Agendamento, Profissional, StatusAgendamento } from '../../core/models/api.models';
+import { Bloqueio, ConfiguracaoService, HorarioDoDia } from '../../core/api/configuracao.service';
 import { apenasHora, paraDataIso } from '../../core/util/data';
+import { mensagemDeErro } from '../../core/util/erro';
 import { Comanda, DadosDaComanda } from '../vendas/comanda';
 import { AgendamentoForm, DadosDoAgendamento } from './agendamento-form';
+import { EMPTY, catchError, of, switchMap } from 'rxjs';
 
 /**
  * Agenda do dia, em lista e nao em grade.
@@ -49,11 +53,34 @@ export class Agenda {
   private readonly dialog = inject(MatDialog);
   private readonly aviso = inject(MatSnackBar);
   private readonly auth = inject(AuthService);
+  private readonly configuracao = inject(ConfiguracaoService);
 
   protected readonly agendamentos = signal<Agendamento[]>([]);
   protected readonly profissionais = signal<Profissional[]>([]);
   protected readonly carregando = signal(false);
   protected readonly dia = signal(new Date());
+  private readonly expediente = signal<HorarioDoDia[]>([]);
+  private readonly bloqueios = signal<Bloqueio[]>([]);
+
+  /** Dia fechado e folgas, para ninguem prometer um horario que nao existe. */
+  protected readonly avisos = computed(() => {
+    const avisos: string[] = [];
+    // getDay() comeca no domingo (0); o backend conta de segunda (1) a domingo (7).
+    const hoje = this.expediente().find((h) => h.diaSemana === (this.dia().getDay() || 7));
+    if (hoje && !hoje.aberto) {
+      avisos.push('Fechado nesse dia da semana');
+    }
+
+    const data = paraDataIso(this.dia());
+    for (const b of this.bloqueios()) {
+      const inicio = b.inicio.slice(0, 10) < data ? '00:00' : apenasHora(b.inicio);
+      const fim = b.fim.slice(0, 10) > data ? '24:00' : apenasHora(b.fim);
+      const periodo = inicio === '00:00' && fim >= '23:59' ? 'o dia todo' : 'das ' + inicio + ' as ' + fim;
+      avisos.push((b.profissionalNome ? b.profissionalNome + ' de folga ' : 'Barbearia fechada ') + periodo
+        + (b.motivo ? ' - ' + b.motivo : ''));
+    }
+    return avisos;
+  });
 
   /**
    * Ja abre no profissional de quem esta logado, quando ha vinculo: o barbeiro que abre
@@ -94,7 +121,11 @@ export class Agenda {
       this.dia.set(new Date(diaPedido + 'T00:00:00'));
     }
 
-    this.filtroDeProfissional.valueChanges.subscribe(() => this.carregar());
+    this.filtroDeProfissional.valueChanges.subscribe(() => {
+      this.carregarExpediente();
+      this.carregar();
+    });
+    this.carregarExpediente();
     this.carregar();
 
     if (parametros.get('novo') && this.podeEditar) {
@@ -102,9 +133,26 @@ export class Agenda {
     }
   }
 
+  /** O do profissional escolhido, se ele tiver um proprio; senao, o da barbearia. */
+  private carregarExpediente(): void {
+    const profissional = this.filtroDeProfissional.value;
+    (profissional ? this.configuracao.horarios(profissional) : of([])).pipe(
+      switchMap((proprio) => proprio.length > 0 ? of(proprio) : this.configuracao.horarios()),
+      catchError(() => EMPTY),
+    ).subscribe((dias) => this.expediente.set(dias));
+  }
+
   protected carregar(): void {
     this.carregando.set(true);
     const data = paraDataIso(this.dia());
+
+    this.configuracao.bloqueios(data, data).subscribe({
+      next: (lista) => {
+        const profissional = this.filtroDeProfissional.value;
+        this.bloqueios.set(lista.filter((b) =>
+          !profissional || b.profissionalId === null || b.profissionalId === profissional));
+      },
+    });
 
     this.service.listar({
       de: data,
@@ -154,12 +202,12 @@ export class Agenda {
   }
 
   /**
-   * Abre a comanda ja amarrada ao horario: o backend puxa cliente, profissional e
-   * servico dele e o marca como CONCLUIDO sozinho. E o fluxo do balcao - terminou
+   * Abre a comanda ja preenchida com o horario, que o backend marca como CONCLUIDO
+   * sozinho. E o fluxo do balcao - terminou
    * o corte, lanca a venda.
    */
   protected lancarVenda(agendamento: Agendamento): void {
-    const dados: DadosDaComanda = { agendamentoId: agendamento.id };
+    const dados: DadosDaComanda = { agendamento };
 
     this.dialog.open(Comanda, { data: dados, autoFocus: 'first-tabbable', maxWidth: '95vw' })
       .afterClosed()
@@ -176,6 +224,12 @@ export class Agenda {
       next: () => {
         this.aviso.open(agendamento.clienteNome + ': ' + this.rotuloDoStatus(status), 'Fechar', { duration: 3000 });
         this.carregar();
+      },
+      // Ex: reativar um cancelado cujo horario ja foi dado para outro.
+      error: (falha: HttpErrorResponse) => {
+        if (falha.status === 400 || falha.status === 409) {
+          this.aviso.open(mensagemDeErro(falha, 'Nao consegui mudar a situacao.'), 'Fechar', { duration: 8000 });
+        }
       },
     });
   }

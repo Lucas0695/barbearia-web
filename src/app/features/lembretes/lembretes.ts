@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -14,13 +15,15 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
+import { Observable } from 'rxjs';
+
 import { AuthService } from '../../core/auth/auth.service';
 import {
-  ConfiguracaoLembrete, ConfiguracaoLembreteRequest, LembreteEnviado, LembretePendente,
-  LembreteService,
+  ConfiguracaoLembrete, ConfiguracaoLembreteRequest, LembreteDeHorario, LembreteEnviado,
+  LembretePendente, LembreteService, ResultadoDoDisparo,
 } from '../../core/api/lembrete.service';
 import { ErroApi } from '../../core/models/api.models';
-import { formatarTelefone } from '../../core/util/telefone';
+import { formatarTelefone, linkDoWhatsapp } from '../../core/util/telefone';
 
 /**
  * Regua de lembrete de WhatsApp.
@@ -31,7 +34,7 @@ import { formatarTelefone } from '../../core/util/telefone';
 @Component({
   selector: 'app-lembretes',
   imports: [
-    ReactiveFormsModule, MatCardModule, MatTabsModule, MatTableModule, MatButtonModule,
+    DatePipe, ReactiveFormsModule, MatCardModule, MatTabsModule, MatTableModule, MatButtonModule,
     MatIconModule, MatFormFieldModule, MatInputModule, MatCheckboxModule,
     MatSlideToggleModule, MatProgressBarModule, MatTooltipModule,
   ],
@@ -47,6 +50,7 @@ export class Lembretes {
 
   protected readonly config = signal<ConfiguracaoLembrete | null>(null);
   protected readonly pendentes = signal<LembretePendente[]>([]);
+  protected readonly deAmanha = signal<LembreteDeHorario[]>([]);
   protected readonly enviados = signal<LembreteEnviado[]>([]);
   protected readonly carregando = signal(false);
   protected readonly salvando = signal(false);
@@ -58,6 +62,7 @@ export class Lembretes {
 
   protected readonly podeEditar = this.auth.podeEditar('LEMBRETES');
   protected readonly formatarTelefone = formatarTelefone;
+  protected readonly linkDoWhatsapp = linkDoWhatsapp;
 
   protected readonly formulario = this.fb.nonNullable.group({
     ativo: [false],
@@ -65,6 +70,9 @@ export class Lembretes {
     intervaloMinimoDias: [30, [Validators.required, Validators.min(1)]],
     mensagem: ['', [Validators.required, Validators.maxLength(600)]],
     horaEnvio: ['09:00', Validators.required],
+    horarioAtivo: [false],
+    mensagemHorario: ['', [Validators.required, Validators.maxLength(600)]],
+    horaEnvioHorario: ['18:00', Validators.required],
     urlApi: [''],
     tokenApi: [''],
     numeroRemetente: [''],
@@ -88,6 +96,9 @@ export class Lembretes {
           mensagem: config.mensagem,
           // O backend devolve "09:00:00"; o input time quer "09:00".
           horaEnvio: config.horaEnvio.slice(0, 5),
+          horarioAtivo: config.horarioAtivo,
+          mensagemHorario: config.mensagemHorario,
+          horaEnvioHorario: config.horaEnvioHorario.slice(0, 5),
           urlApi: config.urlApi ?? '',
           numeroRemetente: config.numeroRemetente ?? '',
           modoSimulacao: config.modoSimulacao,
@@ -102,6 +113,7 @@ export class Lembretes {
   }
 
   protected carregarPendentes(): void {
+    this.service.horariosDeAmanha().subscribe({ next: (lista) => this.deAmanha.set(lista) });
     this.service.pendentes().subscribe({ next: (lista) => this.pendentes.set(lista) });
   }
 
@@ -121,6 +133,9 @@ export class Lembretes {
       intervaloMinimoDias: Number(valores.intervaloMinimoDias),
       mensagem: valores.mensagem.trim(),
       horaEnvio: valores.horaEnvio + ':00',
+      horarioAtivo: valores.horarioAtivo,
+      mensagemHorario: valores.mensagemHorario.trim(),
+      horaEnvioHorario: valores.horaEnvioHorario + ':00',
       urlApi: valores.urlApi.trim() || null,
       // Token em branco nao vai: o backend mantem o que ja estava gravado.
       tokenApi: valores.tokenApi.trim() || null,
@@ -146,9 +161,25 @@ export class Lembretes {
   }
 
   protected dispararTodos(): void {
+    this.disparar(this.service.disparar());
+  }
+
+  protected avisarTodosDeAmanha(): void {
+    this.disparar(this.service.dispararHorarios());
+  }
+
+  /** O link abre o WhatsApp de quem clicou; aqui so anotamos, para ninguem avisar duas vezes. */
+  protected marcarAvisado(horario: LembreteDeHorario): void {
+    if (!this.podeEditar || horario.avisado) {
+      return;
+    }
+    this.service.marcarAvisado(horario.agendamentoId).subscribe({ next: () => this.carregar() });
+  }
+
+  private disparar(chamada: Observable<ResultadoDoDisparo>): void {
     this.disparando.set(true);
 
-    this.service.disparar().subscribe({
+    chamada.subscribe({
       next: (resultado) => {
         this.disparando.set(false);
         const detalhe = resultado.simulados > 0

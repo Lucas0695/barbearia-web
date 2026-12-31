@@ -35,13 +35,16 @@ em relacao ao backend das Fases 1 a 8:
 
 | Tela | Destaque |
 | --- | --- |
-| **Agenda** | Lista por dia (nao grade), previsao de termino, conflito de horario no formulario |
-| **Vendas** | Comanda com itens de servico e produto, fechamento de caixa por forma de pagamento |
+| **Agenda** | Lista por dia (nao grade), previsao de termino, conflito no formulario, aviso de folga e encaixe |
+| **Vendas** | Comanda com servico e produto, uso do pacote mensal, pagamento dividido e fechamento por forma |
+| **Pacotes** | Planos a venda, clientes que assinam, saldo de usos, mensalidades e atraso |
+| **Caixa** | Abertura com troco, retirada, reforco e fechamento com a diferenca |
+| **Configuracoes** | Horario de funcionamento, folgas e taxas da maquininha |
 | **Financeiro** | Painel previsto x realizado, parcelamento, baixa e estorno |
-| **Lembretes** | Regua, previa de quem entraria na fila com a mensagem montada, historico |
+| **Lembretes** | Horarios de amanha com botao que abre o WhatsApp, regua de quem sumiu, previa de quem entraria na fila com a mensagem montada, historico |
 | **Auditoria** | Linha do tempo de um registro, com o antes e o depois de cada campo |
 | **Compras** | Entrada de mercadoria com frete rateado no custo, a vista ou a prazo, e contas a pagar automaticas |
-| **Relatorios** | Produtos, vendas, comissoes, financeiro, clientes e agenda, com exportacao CSV |
+| **Relatorios** | Produtos, vendas, comissoes (com o pagamento ao profissional), financeiro, clientes e agenda, com exportacao CSV |
 | **Inicio** | Painel do dia: numeros com comparativo, agenda, grafico de faturamento e atalhos |
 
 As telas que ainda nao existem aparecem no menu marcadas como "em breve", sem link -
@@ -309,12 +312,18 @@ o barbeiro abre isso entre um corte e outro. A lista ordenada por hora responde 
 pergunta ("o que vem agora?") e cabe na tela.
 
 **A agenda emenda na comanda.** O menu do horario tem "Lancar venda", que abre a comanda ja
-amarrada ao agendamento - o backend puxa cliente, profissional e servico dele e marca o
-horario como CONCLUIDO sozinho. E o fluxo do balcao: terminou o corte, lanca a venda.
+preenchida com cliente, profissional e servico; ao salvar, o backend marca o horario como
+CONCLUIDO sozinho. E o fluxo do balcao: terminou o corte, lanca a venda.
 
 **A comanda mostra totais, mas nunca os envia.** Subtotal e total na tela sao previa para o
 operador conferir; quem calcula e grava e o backend. Mandar total do frontend seria confiar
 no cliente para dizer quanto custou.
+
+**O pacote ja vem marcado na comanda.** Quem paga mensalidade espera usar; o operador desmarca se for o
+caso. Com mensalidade vencida ou sem saldo, a comanda diz o motivo e cobra o preco normal.
+
+**A ultima forma de pagamento nunca e digitada.** Ela fica com o que falta para fechar o total, entao a
+soma nao tem como dar errado.
 
 **O financeiro separa previsto de realizado.** Misturar os dois e o jeito classico de achar
 que tem dinheiro em caixa que ainda nao chegou. Por isso "Ja entrou" soma recebimentos mais

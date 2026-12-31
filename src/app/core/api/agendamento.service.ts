@@ -12,6 +12,8 @@ export interface AgendamentoRequest {
   /** So o inicio: o fim sai da duracao do servico, no backend. */
   inicio: string;
   observacoes: string | null;
+  /** Encaixe: aceita fora do expediente ou em folga. Nunca por cima de outro cliente. */
+  permitirForaDoHorario?: boolean;
 }
 
 export interface FiltroDaAgenda {

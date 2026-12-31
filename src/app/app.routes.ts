@@ -64,6 +64,22 @@ export const routes: Routes = [
         loadComponent: () => import('./features/vendas/vendas').then((m) => m.Vendas),
       },
       {
+        path: 'pacotes',
+        canActivate: [guardaDeTela('PACOTES')],
+        loadComponent: () => import('./features/pacotes/pacotes').then((m) => m.Pacotes),
+      },
+      {
+        path: 'caixa',
+        canActivate: [guardaDeTela('CAIXA')],
+        loadComponent: () => import('./features/caixa/caixa').then((m) => m.CaixaTela),
+      },
+      {
+        path: 'configuracoes',
+        canActivate: [guardaDeTela('CONFIGURACOES')],
+        loadComponent: () =>
+          import('./features/configuracoes/configuracoes').then((m) => m.Configuracoes),
+      },
+      {
         path: 'relatorios',
         canActivate: [guardaDeTela('RELATORIOS')],
         loadComponent: () => import('./features/relatorios/relatorios').then((m) => m.Relatorios),

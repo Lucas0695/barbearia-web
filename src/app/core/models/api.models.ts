@@ -6,7 +6,7 @@ export type Papel = 'MASTER' | 'ADMIN' | 'COMUM';
 export type CodigoTela =
   | 'CLIENTES' | 'AGENDA' | 'VENDAS' | 'FINANCEIRO' | 'RELATORIOS'
   | 'CONFIGURACOES' | 'SERVICOS' | 'PROFISSIONAIS' | 'PRODUTOS' | 'LEMBRETES'
-  | 'FORNECEDORES' | 'COMPRAS';
+  | 'FORNECEDORES' | 'COMPRAS' | 'PACOTES' | 'CAIXA';
 
 /** Filtro de listagem de pessoas. No backend os papeis sao dois booleanos independentes. */
 export type PapelDePessoa = 'CLIENTE' | 'FORNECEDOR';
@@ -207,6 +207,16 @@ export interface ItemDeVenda {
   /** Custo medio do produto na hora da venda. Nulo em servico. */
   custoUnitario: number | null;
   subtotal: number;
+  /** Preenchido quando o servico saiu do pacote mensal. */
+  assinaturaId: number | null;
+  precoTabela: number | null;
+}
+
+export interface PagamentoDaVenda {
+  formaPagamento: FormaPagamento;
+  valor: number;
+  /** O que a maquininha descontou. */
+  taxaValor: number;
 }
 
 export interface Venda {
@@ -221,8 +231,12 @@ export interface Venda {
   desconto: number;
   total: number;
   custoTotal: number;
+  taxaTotal: number;
   lucroBruto: number;
-  formaPagamento: FormaPagamento;
+  /** Vazio quando tudo saiu do pacote mensal. */
+  pagamentos: PagamentoDaVenda[];
+  /** Venda com comissao paga nao pode ser estornada antes de desfazer o acerto. */
+  comissaoPaga: boolean;
   status: StatusVenda;
   observacoes: string | null;
   itens: ItemDeVenda[];
@@ -352,7 +366,8 @@ export interface LinhaDaVenda {
   dataHora: string;
   clienteNome: string | null;
   profissionalNome: string;
-  formaPagamento: FormaPagamento;
+  /** Vazia quando tudo saiu do pacote mensal. */
+  formasPagamento: FormaPagamento[];
   quantidadeItens: number;
   subtotal: number;
   desconto: number;
@@ -371,6 +386,10 @@ export interface TotaisDaVenda {
   desconto: number;
   total: number;
   custo: number;
+  /** Descontos da maquininha. */
+  taxas: number;
+  /** Servicos feitos pelo pacote mensal; nao somam no total. */
+  usosDePacote: number;
   lucro: number;
   ticketMedio: number;
   /** Nulo quando nao houve venda - nao ha o que dividir. */
@@ -444,6 +463,8 @@ export interface RelatorioFinanceiro {
     contasRecebidas: number;
     entradas: number;
     saidas: number;
+    /** Descontos da maquininha. */
+    taxas: number;
     saldo: number;
     aReceber: number;
     aPagar: number;
@@ -537,8 +558,12 @@ export interface RelatorioDaAgenda {
 export interface ResumoDeComissao {
   vendas: number;
   servicos: number;
+  /** Preco de tabela dos servicos feitos pelo pacote mensal. */
+  pacotes: number;
   produtos: number;
   comissao: number;
+  pago: number;
+  aPagar: number;
 }
 
 export interface RelatorioDeComissoes {
@@ -555,9 +580,12 @@ export interface RelatorioDeComissoes {
     clienteNome: string | null;
     profissionalNome: string;
     servicos: number;
+    pacotes: number;
     percentualServico: number;
     produtos: number;
     percentualProduto: number;
     comissao: number;
+    /** Nulo = ainda nao foi paga. */
+    acertoId: number | null;
   }[];
 }

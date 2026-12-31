@@ -19,13 +19,18 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/auth/auth.service';
 import { ProfissionalService } from '../../core/api/profissional.service';
 import { RelatorioService } from '../../core/api/relatorio.service';
-import { Profissional, RelatorioDeProdutos, RelatorioDeVendas } from '../../core/models/api.models';
+import { LinhaDaVenda, Profissional, RelatorioDeProdutos, RelatorioDeVendas } from '../../core/models/api.models';
 import { paraDataIso } from '../../core/util/data';
 import { baixarCsv, dataHoraParaCsv, dataParaCsv, numeroParaCsv } from '../../core/util/csv';
 import { RelatorioAgendaAba } from './relatorio-agenda';
 import { RelatorioClientesAba } from './relatorio-clientes';
 import { RelatorioComissoesAba } from './relatorio-comissoes';
 import { RelatorioFinanceiroAba } from './relatorio-financeiro';
+
+/** Vazia = tudo saiu do pacote mensal. */
+function formasDaLinha(linha: LinhaDaVenda): string {
+  return linha.formasPagamento.join(' + ') || 'PACOTE';
+}
 
 /**
  * Relatorios em abas. Produtos e vendas moram aqui; comissoes, financeiro, clientes e
@@ -205,6 +210,8 @@ export class Relatorios {
     ]);
   }
 
+  protected readonly formasDaLinha = formasDaLinha;
+
   protected exportarVendas(): void {
     const r = this.vendas();
     if (!r) {
@@ -219,19 +226,20 @@ export class Relatorios {
                     'Subtotal', 'Desconto', 'Total', 'Custo', 'Lucro'],
         linhas: r.linhas.map((l) => [
           l.id, dataHoraParaCsv(l.dataHora), l.clienteNome ?? 'Avulso', l.profissionalNome,
-          l.formaPagamento, l.quantidadeItens, numeroParaCsv(l.subtotal),
+          formasDaLinha(l), l.quantidadeItens, numeroParaCsv(l.subtotal),
           numeroParaCsv(l.desconto), numeroParaCsv(l.total), numeroParaCsv(l.custoTotal),
           numeroParaCsv(l.lucroBruto),
         ]),
       },
       {
         titulo: 'Totais',
-        cabecalho: ['Vendas', 'Total', 'Desconto', 'Custo', 'Lucro', 'Ticket medio',
-                    'Margem %', 'Canceladas', 'Valor cancelado'],
+        cabecalho: ['Vendas', 'Total', 'Desconto', 'Custo', 'Taxa da maquininha', 'Lucro', 'Ticket medio',
+                    'Usos de pacote', 'Margem %', 'Canceladas', 'Valor cancelado'],
         linhas: [[
           r.totais.vendas, numeroParaCsv(r.totais.total), numeroParaCsv(r.totais.desconto),
-          numeroParaCsv(r.totais.custo), numeroParaCsv(r.totais.lucro),
-          numeroParaCsv(r.totais.ticketMedio), numeroParaCsv(r.totais.margemPercentual),
+          numeroParaCsv(r.totais.custo), numeroParaCsv(r.totais.taxas), numeroParaCsv(r.totais.lucro),
+          numeroParaCsv(r.totais.ticketMedio), r.totais.usosDePacote,
+          numeroParaCsv(r.totais.margemPercentual),
           r.totais.canceladas, numeroParaCsv(r.totais.valorCancelado),
         ]],
       },

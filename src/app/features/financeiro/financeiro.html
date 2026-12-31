@@ -30,7 +30,10 @@
 
         <div class="bloco">
           <span class="rotulo">Ja saiu</span>
-          <strong class="saida">{{ r.pago | currency: 'BRL' }}</strong>
+          <strong class="saida">{{ r.pago + r.taxas | currency: 'BRL' }}</strong>
+          @if (r.taxas > 0) {
+            <small>{{ r.taxas | currency: 'BRL' }} de taxa da maquininha</small>
+          }
         </div>
 
         <div class="bloco destaque">

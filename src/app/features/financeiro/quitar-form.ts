@@ -4,18 +4,33 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { Observable } from 'rxjs';
 import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 
-import { ErroApi, FormaPagamento } from '../../core/models/api.models';
-import { Conta, ContaService, QuitarContaRequest } from '../../core/api/conta.service';
+import { FormaPagamento } from '../../core/models/api.models';
+import { QuitarContaRequest } from '../../core/api/conta.service';
 import { paraDataIso } from '../../core/util/data';
+import { mensagemDeErro } from '../../core/util/erro';
+
+/** Serve para conta do financeiro, mensalidade de pacote e comissao: muda so quem grava. */
+export interface DadosDaBaixa {
+  titulo: string;
+  valor: number;
+  /** Nulo quando nao ha vencimento (acerto de comissao). */
+  vencimento: string | null;
+  diasEmAtraso?: number | null;
+  /** Comissao se paga pelo valor calculado: ai o campo fica travado. */
+  valorFixo?: boolean;
+  enviar: (baixa: QuitarContaRequest) => Observable<unknown>;
+}
 
 /**
- * Baixa da conta: pagar (se PAGAR) ou receber (se RECEBER).
+ * Baixa: pagar ou receber.
  *
  * O valor pago vem preenchido com o da conta, mas e editavel - e assim que se
  * registra juros, multa ou desconto sem mexer no valor original.
@@ -25,19 +40,19 @@ import { paraDataIso } from '../../core/util/data';
   providers: [provideDataBrasileira()],
   imports: [
     CurrencyPipe, DatePipe, ReactiveFormsModule, MatDialogModule, MatFormFieldModule,
-    MatInputModule, MatButtonModule, MatSelectModule, MatDatepickerModule,
+    MatInputModule, MatButtonModule, MatSelectModule, MatDatepickerModule, MatCheckboxModule,
   ],
   template: `
-    <h2 mat-dialog-title>
-      {{ conta.tipo === 'PAGAR' ? 'Pagar' : 'Receber' }}: {{ conta.descricao }}
-    </h2>
+    <h2 mat-dialog-title>{{ dados.titulo }}</h2>
 
     <mat-dialog-content>
       <p class="resumo">
-        Valor da conta: <strong>{{ conta.valor | currency: 'BRL' }}</strong>
-        &nbsp;|&nbsp; vence em {{ conta.dataVencimento | date: 'dd/MM/yyyy' }}
-        @if (conta.vencida) {
-          <span class="atraso">({{ conta.diasEmAtraso }} dias de atraso)</span>
+        Valor: <strong>{{ dados.valor | currency: 'BRL' }}</strong>
+        @if (dados.vencimento) {
+          &nbsp;|&nbsp; vence em {{ dados.vencimento | date: 'dd/MM/yyyy' }}
+        }
+        @if ((dados.diasEmAtraso ?? 0) > 0) {
+          <span class="atraso">({{ dados.diasEmAtraso }} dias de atraso)</span>
         }
       </p>
 
@@ -46,8 +61,11 @@ import { paraDataIso } from '../../core/util/data';
           <mat-form-field appearance="outline">
             <mat-label>Valor pago</mat-label>
             <span matTextPrefix>R$&nbsp;</span>
-            <input matInput type="number" step="0.01" min="0" formControlName="valorPago" />
-            <mat-hint>Mude para registrar juros, multa ou desconto.</mat-hint>
+            <input matInput type="number" step="0.01" min="0" formControlName="valorPago"
+                   [readonly]="dados.valorFixo ?? false" />
+            @if (!dados.valorFixo) {
+              <mat-hint>Mude para registrar juros, multa ou desconto.</mat-hint>
+            }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
@@ -66,6 +84,12 @@ import { paraDataIso } from '../../core/util/data';
             }
           </mat-select>
         </mat-form-field>
+
+        @if (formulario.controls.formaPagamento.value === 'DINHEIRO') {
+          <mat-checkbox formControlName="usarCaixa">
+            O dinheiro passou pela gaveta do caixa
+          </mat-checkbox>
+        }
 
         @if (erro()) {
           <p class="erro" role="alert">{{ erro() }}</p>
@@ -118,10 +142,9 @@ import { paraDataIso } from '../../core/util/data';
 export class QuitarForm {
 
   private readonly fb = inject(FormBuilder);
-  private readonly service = inject(ContaService);
   private readonly dialog = inject(MatDialogRef<QuitarForm>);
 
-  protected readonly conta = inject<Conta>(MAT_DIALOG_DATA);
+  protected readonly dados = inject<DadosDaBaixa>(MAT_DIALOG_DATA);
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
 
@@ -129,9 +152,10 @@ export class QuitarForm {
     ['DINHEIRO', 'PIX', 'DEBITO', 'CREDITO', 'OUTRO'];
 
   protected readonly formulario = this.fb.nonNullable.group({
-    valorPago: [this.conta.valor, [Validators.required, Validators.min(0)]],
+    valorPago: [this.dados.valor, [Validators.required, Validators.min(0)]],
     dataPagamento: [new Date(), Validators.required],
     formaPagamento: ['DINHEIRO' as FormaPagamento, Validators.required],
+    usarCaixa: [true],
   });
 
   protected confirmar(): void {
@@ -148,14 +172,14 @@ export class QuitarForm {
       valorPago: Number(valores.valorPago),
       dataPagamento: paraDataIso(valores.dataPagamento),
       formaPagamento: valores.formaPagamento,
+      usarCaixa: valores.usarCaixa,
     };
 
-    this.service.quitar(this.conta.id, corpo).subscribe({
-      next: (quitada) => this.dialog.close(quitada),
+    this.dados.enviar(corpo).subscribe({
+      next: (resposta) => this.dialog.close(resposta),
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
-        const corpoDoErro = falha.error as ErroApi | null;
-        this.erro.set(corpoDoErro?.mensagem ?? 'Nao consegui dar baixa.');
+        this.erro.set(mensagemDeErro(falha, 'Nao consegui dar baixa.'));
       },
     });
   }

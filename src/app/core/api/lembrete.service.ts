@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 
-export type StatusLembrete = 'ENVIADO' | 'FALHOU' | 'SIMULADO';
+export type StatusLembrete = 'ENVIADO' | 'FALHOU' | 'SIMULADO' | 'MANUAL';
 
 export interface ConfiguracaoLembrete {
   id: number;
@@ -13,6 +13,10 @@ export interface ConfiguracaoLembrete {
   intervaloMinimoDias: number;
   mensagem: string;
   horaEnvio: string;
+  /** Lembrete da vespera do horario marcado. */
+  horarioAtivo: boolean;
+  mensagemHorario: string;
+  horaEnvioHorario: string;
   urlApi: string | null;
   numeroRemetente: string | null;
   /** O token nunca volta na resposta - so a informacao de que existe um salvo. */
@@ -26,6 +30,9 @@ export interface ConfiguracaoLembreteRequest {
   intervaloMinimoDias: number;
   mensagem: string;
   horaEnvio: string;
+  horarioAtivo: boolean;
+  mensagemHorario: string;
+  horaEnvioHorario: string;
   urlApi?: string | null;
   /** Em branco, mantem o token que ja estava salvo. */
   tokenApi?: string | null;
@@ -52,10 +59,25 @@ export interface LembreteEnviado {
   mensagem: string;
   status: StatusLembrete;
   erro: string | null;
-  diasSemVisita: number;
+  tipo: 'SUMIDO' | 'HORARIO';
+  /** Nulo no lembrete de horario. */
+  diasSemVisita: number | null;
   usuarioId: number | null;
   usuarioNome: string | null;
   dataHora: string;
+}
+
+/** Quem tem horario amanha. */
+export interface LembreteDeHorario {
+  agendamentoId: number;
+  clienteId: number;
+  nome: string;
+  telefone: string;
+  inicio: string;
+  servico: string;
+  profissional: string;
+  avisado: boolean;
+  mensagem: string;
 }
 
 export interface ResultadoDoDisparo {
@@ -94,6 +116,19 @@ export class LembreteService {
   /** Envio avulso, ignorando a regua de dias. */
   enviarPara(clienteId: number): Observable<LembreteEnviado> {
     return this.http.post<LembreteEnviado>(`${this.url}/enviar/${clienteId}`, {});
+  }
+
+  horariosDeAmanha(): Observable<LembreteDeHorario[]> {
+    return this.http.get<LembreteDeHorario[]>(`${this.url}/horarios`);
+  }
+
+  dispararHorarios(): Observable<ResultadoDoDisparo> {
+    return this.http.post<ResultadoDoDisparo>(`${this.url}/horarios/disparar`, {});
+  }
+
+  /** So anota: a mensagem sai do WhatsApp da propria pessoa. */
+  marcarAvisado(agendamentoId: number): Observable<LembreteEnviado> {
+    return this.http.post<LembreteEnviado>(`${this.url}/horarios/${agendamentoId}/avisado`, {});
   }
 
   enviados(de?: string, ate?: string): Observable<LembreteEnviado[]> {

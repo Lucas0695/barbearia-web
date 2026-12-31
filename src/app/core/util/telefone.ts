@@ -15,3 +15,9 @@ export function formatarTelefone(telefone: string | null): string {
   // Numero fora do padrao brasileiro (ex: com codigo de pais): mostra como veio.
   return telefone;
 }
+
+/** Abre a conversa no WhatsApp de quem clicou, com o texto pronto. Nao depende de API contratada. */
+export function linkDoWhatsapp(telefone: string, mensagem: string): string {
+  const numero = telefone.length <= 11 ? '55' + telefone : telefone;
+  return 'https://wa.me/' + numero + '?text=' + encodeURIComponent(mensagem);
+}

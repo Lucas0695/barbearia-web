@@ -14,8 +14,30 @@
     <mat-tab-group>
       <mat-tab label="Regua">
         <form [formGroup]="formulario" class="regua">
+          <h3>Quem tem horario amanha</h3>
+          <mat-slide-toggle formControlName="horarioAtivo">
+            Lembrar do horario na vespera, automaticamente
+          </mat-slide-toggle>
+
+          <div class="lado-a-lado">
+            <mat-form-field appearance="outline">
+              <mat-label>Hora do envio, na vespera</mat-label>
+              <input matInput type="time" formControlName="horaEnvioHorario" />
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Mensagem do horario</mat-label>
+            <textarea matInput rows="3" formControlName="mensagemHorario"></textarea>
+            <mat-hint>
+              Use &#123;nome&#125;, &#123;dia&#125;, &#123;hora&#125;, &#123;servico&#125;,
+              &#123;profissional&#125; e &#123;barbearia&#125;.
+            </mat-hint>
+          </mat-form-field>
+
+          <h3>Quem sumiu</h3>
           <mat-slide-toggle formControlName="ativo">
-            Mandar lembrete automaticamente
+            Chamar de volta automaticamente
           </mat-slide-toggle>
 
           <div class="lado-a-lado">
@@ -88,7 +110,44 @@
         </form>
       </mat-tab>
 
-      <mat-tab [label]="'Na fila (' + pendentes().length + ')'">
+      <mat-tab [label]="'Horarios de amanha (' + deAmanha().length + ')'">
+        <div class="aba">
+          <div class="barra">
+            <span class="dica">
+              O botao de conversa abre o seu WhatsApp com a mensagem pronta, sem precisar de API.
+            </span>
+            <span class="espaco"></span>
+            @if (podeEditar && deAmanha().length > 0) {
+              <button mat-stroked-button (click)="avisarTodosDeAmanha()" [disabled]="disparando()">
+                <mat-icon>send</mat-icon>
+                Mandar para todos pela API
+              </button>
+            }
+          </div>
+
+          @for (h of deAmanha(); track h.agendamentoId) {
+            <div class="de-amanha">
+              <strong>{{ h.inicio | date: 'HH:mm' }}</strong>
+              <div class="quem">
+                {{ h.nome }}
+                <small class="origem">{{ h.servico }} com {{ h.profissional }} - {{ formatarTelefone(h.telefone) }}</small>
+              </div>
+              @if (h.avisado) {
+                <span class="etiqueta ativo">Avisado</span>
+              }
+              <a mat-stroked-button target="_blank" rel="noopener"
+                 [href]="linkDoWhatsapp(h.telefone, h.mensagem)" (click)="marcarAvisado(h)">
+                <mat-icon>chat</mat-icon>
+                {{ h.avisado ? 'Abrir de novo' : 'Avisar' }}
+              </a>
+            </div>
+          } @empty {
+            <p class="vazio">Ninguem com telefone tem horario marcado para amanha.</p>
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab [label]="'Sumidos (' + pendentes().length + ')'">
         <div class="aba">
           @if (!config()?.ativo) {
             <p class="vazio">
@@ -176,6 +235,8 @@
                     <span class="etiqueta ativo">Enviado</span>
                   } @else if (l.status === 'SIMULADO') {
                     <span class="etiqueta inativo">Simulado</span>
+                  } @else if (l.status === 'MANUAL') {
+                    <span class="etiqueta ativo">Pelo WhatsApp</span>
                   } @else {
                     <span class="etiqueta alerta" [matTooltip]="l.erro ?? ''">Falhou</span>
                   }

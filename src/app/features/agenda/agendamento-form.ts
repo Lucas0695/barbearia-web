@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -10,7 +11,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 import { toSignal } from '@angular/core/rxjs-interop';
 
-import { Agendamento, Pessoa, ErroApi, Profissional, Servico } from '../../core/models/api.models';
+import { mensagemDeErro } from '../../core/util/erro';
+import { Agendamento, Pessoa, Profissional, Servico } from '../../core/models/api.models';
 import { AgendamentoRequest, AgendamentoService } from '../../core/api/agendamento.service';
 import { PessoaService } from '../../core/api/pessoa.service';
 import { ProfissionalService } from '../../core/api/profissional.service';
@@ -29,7 +31,7 @@ export interface DadosDoAgendamento {
   providers: [provideDataBrasileira()],
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
-    MatButtonModule, MatSelectModule, MatDatepickerModule,
+    MatButtonModule, MatSelectModule, MatDatepickerModule, MatCheckboxModule,
   ],
   templateUrl: './agendamento-form.html',
   styles: `
@@ -76,6 +78,8 @@ export class AgendamentoForm {
 
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
+  /** Aparece depois da primeira recusa: encaixe e decisao consciente, nao o caminho normal. */
+  protected readonly oferecerEncaixe = signal(false);
   protected readonly clientes = signal<Pessoa[]>([]);
   protected readonly profissionais = signal<Profissional[]>([]);
   protected readonly servicos = signal<Servico[]>([]);
@@ -87,6 +91,7 @@ export class AgendamentoForm {
     dia: [this.agendamento ? new Date(this.agendamento.inicio) : this.dados.dia, Validators.required],
     hora: [this.agendamento ? this.agendamento.inicio.slice(11, 16) : '09:00', Validators.required],
     observacoes: [this.agendamento?.observacoes ?? ''],
+    encaixe: [false],
   });
 
   private readonly servicoEscolhido = toSignal(this.formulario.controls.servicoId.valueChanges, {
@@ -147,6 +152,7 @@ export class AgendamentoForm {
       servicoId: valores.servicoId!,
       inicio: paraDataHoraLocal(valores.dia, valores.hora),
       observacoes: valores.observacoes.trim() || null,
+      permitirForaDoHorario: valores.encaixe,
     };
 
     const requisicao = this.agendamento
@@ -158,8 +164,10 @@ export class AgendamentoForm {
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
         // O 409 de conflito de horario ja vem com "fulano tem atendimento entre X e Y".
-        const corpoDoErro = falha.error as ErroApi | null;
-        this.erro.set(corpoDoErro?.mensagem ?? 'Nao consegui salvar o horario.');
+        this.erro.set(mensagemDeErro(falha, 'Nao consegui salvar o horario.'));
+        if (falha.status === 409) {
+          this.oferecerEncaixe.set(true);
+        }
       },
     });
   }

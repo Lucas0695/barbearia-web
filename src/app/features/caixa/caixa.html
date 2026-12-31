@@ -1,0 +1,132 @@
+<ng-template #extrato let-caixa>
+  <div class="rolagem">
+    <table>
+      <tbody>
+        @for (m of caixa.movimentos; track m.id) {
+          <tr>
+            <td>{{ m.dataHora | date: 'dd/MM HH:mm' }}</td>
+            <td>
+              {{ $any(rotulos)[m.tipo] }}
+              <small>{{ m.descricao }}</small>
+            </td>
+            <td>{{ m.usuarioNome }}</td>
+            <td class="numero" [class.entrada]="m.valor > 0" [class.saida]="m.valor < 0">
+              {{ m.valor | currency: 'BRL' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>
+
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Caixa</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <mat-tab-group>
+      <mat-tab label="Agora">
+        <div class="aba">
+          @if (carregando()) {
+            <mat-progress-bar mode="indeterminate" />
+          }
+
+          @if (atual(); as caixa) {
+            @if (abertoDeOutroDia()) {
+              <p class="aviso-do-formulario">
+                Esse caixa esta aberto desde {{ caixa.abertoEm | date: 'dd/MM' }}. Feche e abra outro
+                para conferir um dia de cada vez.
+              </p>
+            }
+
+            <div class="barra">
+              <div class="esperado">
+                <span>Deve ter na gaveta</span>
+                <strong>{{ caixa.esperado | currency: 'BRL' }}</strong>
+                <small>Aberto por {{ caixa.abertoPor }} em {{ caixa.abertoEm | date: 'dd/MM HH:mm' }}</small>
+              </div>
+              <span class="espaco"></span>
+              @if (podeEditar) {
+                <button mat-stroked-button (click)="agir('SANGRIA')">Retirar dinheiro</button>
+                <button mat-stroked-button (click)="agir('SUPRIMENTO')">Reforcar troco</button>
+                <button mat-flat-button (click)="agir('FECHAR')">
+                  <mat-icon>lock</mat-icon>
+                  Fechar caixa
+                </button>
+              }
+            </div>
+
+            <ng-container [ngTemplateOutlet]="extrato" [ngTemplateOutletContext]="{ $implicit: caixa }" />
+          } @else if (!carregando()) {
+            <p class="vazio">
+              O caixa esta fechado. Vendas em dinheiro sao lancadas do mesmo jeito, mas nao entram
+              em nenhuma conferencia.
+            </p>
+            @if (podeEditar) {
+              <div class="barra">
+                <span class="espaco"></span>
+                <button mat-flat-button (click)="agir('ABRIR')">
+                  <mat-icon>lock_open</mat-icon>
+                  Abrir caixa
+                </button>
+                <span class="espaco"></span>
+              </div>
+            }
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Fechados">
+        <div class="aba">
+          <div class="barra">
+            <app-filtro-de-periodo (mudou)="carregarFechados($event)" />
+          </div>
+
+          <div class="rolagem">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aberto</th>
+                  <th>Fechado</th>
+                  <th class="numero">Esperado</th>
+                  <th class="numero">Contado</th>
+                  <th class="numero">Diferenca</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of fechados(); track c.id) {
+                  <tr class="clicavel" (click)="alternar(c)">
+                    <td>{{ c.abertoEm | date: 'dd/MM HH:mm' }} <small>{{ c.abertoPor }}</small></td>
+                    <td>{{ c.fechadoEm | date: 'dd/MM HH:mm' }} <small>{{ c.fechadoPor }}</small></td>
+                    <td class="numero">{{ c.esperado | currency: 'BRL' }}</td>
+                    <td class="numero">{{ c.contado | currency: 'BRL' }}</td>
+                    <td class="numero" [class.entrada]="c.diferenca! > 0" [class.saida]="c.diferenca! < 0">
+                      {{ c.diferenca | currency: 'BRL' }}
+                    </td>
+                  </tr>
+                  @if (escolhido()?.id === c.id) {
+                    <tr>
+                      <td colspan="5">
+                        @if (c.observacoes) {
+                          <p>{{ c.observacoes }}</p>
+                        }
+                        <ng-container [ngTemplateOutlet]="extrato"
+                                      [ngTemplateOutletContext]="{ $implicit: escolhido() }" />
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (fechados().length === 0) {
+            <p class="vazio">Nenhum caixa fechado no periodo.</p>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>

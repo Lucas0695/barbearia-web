@@ -12,6 +12,8 @@ export interface ItemDeVendaRequest {
   quantidade: number;
   /** Em branco, o backend usa o preco atual do cadastro. */
   precoUnitario?: number;
+  /** Desconta do pacote mensal do cliente: o servico sai por zero. */
+  assinaturaId?: number | null;
 }
 
 export interface VendaRequest {
@@ -20,7 +22,8 @@ export interface VendaRequest {
   /** Quando informado, puxa cliente/profissional/servico do horario e o conclui. */
   agendamentoId?: number | null;
   dataHora?: string | null;
-  formaPagamento: FormaPagamento;
+  /** A soma tem que dar o total. Vazio quando nao ha o que pagar. */
+  pagamentos: { formaPagamento: FormaPagamento; valor: number }[];
   desconto?: number;
   observacoes?: string | null;
   /** Deixa vender produto sem saldo, deixando o estoque negativo. */

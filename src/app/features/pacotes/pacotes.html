@@ -1,0 +1,188 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Pacotes mensais</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <mat-tab-group>
+      <mat-tab label="Clientes com pacote">
+        <div class="aba">
+          <div class="barra">
+            <mat-form-field appearance="outline" class="busca" subscriptSizing="dynamic">
+              <mat-label>Buscar cliente</mat-label>
+              <input matInput [value]="busca()" (input)="busca.set($any($event.target).value)" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Mostrar</mat-label>
+              <mat-select [value]="filtro()" (selectionChange)="mudarFiltro($event.value)">
+                <mat-option value="ATIVA">Ativos</mat-option>
+                <mat-option value="EM_ATRASO">Em atraso</mat-option>
+                <mat-option value="CANCELADA">Cancelados</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            @if (podeEditar) {
+              <button mat-flat-button (click)="assinar()">
+                <mat-icon>add</mat-icon>
+                Vender pacote
+              </button>
+            }
+          </div>
+
+          @if (carregando()) {
+            <mat-progress-bar mode="indeterminate" />
+          }
+
+          <div class="rolagem">
+            <table mat-table [dataSource]="visiveis()">
+              <ng-container matColumnDef="cliente">
+                <th mat-header-cell *matHeaderCellDef>Cliente</th>
+                <td mat-cell *matCellDef="let a">
+                  {{ a.clienteNome }}
+                  <small>{{ formatarTelefone(a.clienteTelefone) }}</small>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="plano">
+                <th mat-header-cell *matHeaderCellDef>Plano</th>
+                <td mat-cell *matCellDef="let a">
+                  {{ a.planoNome }}
+                  <small>{{ a.preco | currency: 'BRL' }} por mes, desde {{ a.dataInicio | date: 'dd/MM/yyyy' }}</small>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="saldo">
+                <th mat-header-cell *matHeaderCellDef>Saldo</th>
+                <td mat-cell *matCellDef="let a">
+                  @if (a.situacao.ilimitado) {
+                    Ilimitado
+                  } @else {
+                    {{ a.situacao.saldo }} uso(s)
+                  }
+                  <small>{{ a.situacao.usos }} ja usado(s)</small>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="mensalidade">
+                <th mat-header-cell *matHeaderCellDef>Mensalidade</th>
+                <td mat-cell *matCellDef="let a">
+                  @if (a.status === 'CANCELADA') {
+                    <span class="etiqueta inativo">Cancelado em {{ a.dataCancelamento | date: 'dd/MM/yyyy' }}</span>
+                  } @else if (!a.situacao.vencidaDesde) {
+                    <span class="etiqueta ativo">Em dia</span>
+                  }
+                  @if (a.situacao.vencidaDesde) {
+                    <span class="etiqueta alerta">Deve {{ a.situacao.valorEmAtraso | currency: 'BRL' }}</span>
+                    <small>vencida em {{ a.situacao.vencidaDesde | date: 'dd/MM/yyyy' }}</small>
+                  } @else if (a.situacao.proximoVencimento) {
+                    <small>proxima em {{ a.situacao.proximoVencimento | date: 'dd/MM/yyyy' }}</small>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="acoes">
+                <th mat-header-cell *matHeaderCellDef aria-label="Acoes"></th>
+                <td mat-cell *matCellDef="let a" class="acoes">
+                  <button mat-icon-button matTooltip="Abrir" [attr.aria-label]="'Abrir pacote de ' + a.clienteNome">
+                    <mat-icon>chevron_right</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="colunasAssinaturas"></tr>
+              <tr mat-row *matRowDef="let linha; columns: colunasAssinaturas" class="clicavel" (click)="abrir(linha)"></tr>
+            </table>
+          </div>
+
+          @if (!carregando() && visiveis().length === 0) {
+            <p class="vazio">
+              @if (planos().length === 0) {
+                Comece cadastrando um plano na aba ao lado.
+              } @else {
+                Nenhum cliente aqui.
+              }
+            </p>
+          }
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Planos">
+        <div class="aba">
+          <div class="barra">
+            <mat-slide-toggle [checked]="incluirInativos()" (change)="alternarInativos($event.checked)">
+              Mostrar inativos
+            </mat-slide-toggle>
+            <span class="espaco"></span>
+            @if (podeEditar) {
+              <button mat-flat-button (click)="editarPlano(null)">
+                <mat-icon>add</mat-icon>
+                Novo plano
+              </button>
+            }
+          </div>
+
+          <div class="rolagem">
+            <table mat-table [dataSource]="planos()">
+              <ng-container matColumnDef="nome">
+                <th mat-header-cell *matHeaderCellDef>Plano</th>
+                <td mat-cell *matCellDef="let p">
+                  {{ p.nome }}
+                  @if (p.descricao) {
+                    <small>{{ p.descricao }}</small>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="servicos">
+                <th mat-header-cell *matHeaderCellDef>Cobre</th>
+                <td mat-cell *matCellDef="let p">{{ nomesDosServicos(p) }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="usos">
+                <th mat-header-cell *matHeaderCellDef>Usos por mes</th>
+                <td mat-cell *matCellDef="let p">{{ p.usosPorMes ?? 'Ilimitado' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="preco">
+                <th mat-header-cell *matHeaderCellDef class="numero">Mensalidade</th>
+                <td mat-cell *matCellDef="let p" class="numero">{{ p.preco | currency: 'BRL' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="situacao">
+                <th mat-header-cell *matHeaderCellDef>Situacao</th>
+                <td mat-cell *matCellDef="let p">
+                  <span class="etiqueta" [class.ativo]="p.ativo" [class.inativo]="!p.ativo">
+                    {{ p.ativo ? 'A venda' : 'Inativo' }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="acoes">
+                <th mat-header-cell *matHeaderCellDef aria-label="Acoes"></th>
+                <td mat-cell *matCellDef="let p" class="acoes">
+                  @if (podeEditar) {
+                    <button mat-icon-button (click)="editarPlano(p)" matTooltip="Editar">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button (click)="alternarPlano(p)"
+                            [matTooltip]="p.ativo ? 'Tirar de venda' : 'Reativar'">
+                      <mat-icon>{{ p.ativo ? 'block' : 'check_circle' }}</mat-icon>
+                    </button>
+                  }
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="colunasPlanos"></tr>
+              <tr mat-row *matRowDef="let linha; columns: colunasPlanos"></tr>
+            </table>
+          </div>
+
+          @if (planos().length === 0) {
+            <p class="vazio">Nenhum plano cadastrado ainda.</p>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>

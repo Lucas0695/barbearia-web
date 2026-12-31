@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -20,7 +21,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { Conta, ContaService, ResumoFinanceiro, StatusConta, TipoConta } from '../../core/api/conta.service';
 import { paraDataIso } from '../../core/util/data';
 import { ContaForm } from './conta-form';
-import { QuitarForm } from './quitar-form';
+import { mensagemDeErro } from '../../core/util/erro';
+import { DadosDaBaixa, QuitarForm } from './quitar-form';
 
 /**
  * Contas a pagar e a receber do mes, com o fechamento em cima.
@@ -111,7 +113,15 @@ export class Financeiro {
   }
 
   protected quitar(conta: Conta): void {
-    this.dialog.open(QuitarForm, { data: conta, autoFocus: 'first-tabbable' })
+    const dados: DadosDaBaixa = {
+      titulo: (conta.tipo === 'PAGAR' ? 'Pagar: ' : 'Receber: ') + conta.descricao,
+      valor: conta.valor,
+      vencimento: conta.dataVencimento,
+      diasEmAtraso: conta.diasEmAtraso,
+      enviar: (baixa) => this.service.quitar(conta.id, baixa),
+    };
+
+    this.dialog.open(QuitarForm, { data: dados, autoFocus: 'first-tabbable' })
       .afterClosed()
       .subscribe((quitada?: Conta) => {
         if (quitada) {
@@ -129,6 +139,7 @@ export class Financeiro {
         this.aviso.open('Baixa estornada', 'Fechar', { duration: 3000 });
         this.carregar();
       },
+      error: (falha: HttpErrorResponse) => this.recusado(falha),
     });
   }
 
@@ -138,7 +149,15 @@ export class Financeiro {
         this.aviso.open('Conta cancelada', 'Fechar', { duration: 3000 });
         this.carregar();
       },
+      error: (falha: HttpErrorResponse) => this.recusado(falha),
     });
+  }
+
+  /** Ex: conta de comissao so se desfaz pelo acerto. Os outros erros o interceptor ja mostra. */
+  private recusado(falha: HttpErrorResponse): void {
+    if (falha.status === 400 || falha.status === 409) {
+      this.aviso.open(mensagemDeErro(falha, 'Nao consegui.'), 'Fechar', { duration: 8000 });
+    }
   }
 
   protected rotuloDaParcela(conta: Conta): string | null {

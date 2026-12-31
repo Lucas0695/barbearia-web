@@ -49,7 +49,12 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
           <article class="cartao indicador">
             <span class="rotulo">Saidas</span>
             <strong class="valor">{{ r.totais.saidas | currency: 'BRL' }}</strong>
-            <span class="detalhe">contas pagas no periodo</span>
+            <span class="detalhe">
+              contas pagas no periodo
+              @if (r.totais.taxas > 0) {
+                &middot; {{ r.totais.taxas | currency: 'BRL' }} de maquininha
+              }
+            </span>
           </article>
           <article class="cartao indicador" [class.alerta]="r.totais.saldo < 0">
             <span class="rotulo">Saldo</span>

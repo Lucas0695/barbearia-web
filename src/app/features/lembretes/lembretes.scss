@@ -19,6 +19,24 @@
   }
 }
 
+h3 {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+}
+
+.de-amanha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--app-borda);
+
+  .quem {
+    flex: 1 1 12rem;
+  }
+}
+
 .credenciais {
   margin: 0;
   padding: 1rem;

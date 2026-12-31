@@ -217,6 +217,22 @@
                 <strong class="valor">{{ r.totais.ticketMedio | currency: 'BRL' }}</strong>
                 <span class="detalhe">por atendimento</span>
               </article>
+
+              @if (r.totais.taxas > 0) {
+                <article class="cartao indicador">
+                  <span class="rotulo">Taxa da maquininha</span>
+                  <strong class="valor">{{ r.totais.taxas | currency: 'BRL' }}</strong>
+                  <span class="detalhe">ja descontada do lucro</span>
+                </article>
+              }
+
+              @if (r.totais.usosDePacote > 0) {
+                <article class="cartao indicador">
+                  <span class="rotulo">Usos de pacote</span>
+                  <strong class="valor">{{ r.totais.usosDePacote }}</strong>
+                  <span class="detalhe">a mensalidade entra no Financeiro</span>
+                </article>
+              }
             </section>
 
             @if (r.porDia.length > 0) {
@@ -308,7 +324,7 @@
                         <td>{{ l.dataHora | date: 'dd/MM HH:mm' }}</td>
                         <td>{{ l.clienteNome ?? 'Avulso' }}</td>
                         <td>{{ l.profissionalNome }}</td>
-                        <td class="fraco">{{ l.formaPagamento }}</td>
+                        <td class="fraco">{{ formasDaLinha(l) }}</td>
                         <td class="numero">{{ l.desconto | currency: 'BRL' }}</td>
                         <td class="numero destaque">{{ l.total | currency: 'BRL' }}</td>
                         <td class="numero fraco">{{ l.custoTotal | currency: 'BRL' }}</td>

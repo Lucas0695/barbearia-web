@@ -35,10 +35,13 @@ const MENU: ItemDeMenu[] = [
   { rota: '/produtos', titulo: 'Produtos', icone: 'inventory_2', tela: 'PRODUTOS', pronta: true },
   { rota: '/agenda', titulo: 'Agenda', icone: 'event', tela: 'AGENDA', pronta: true },
   { rota: '/vendas', titulo: 'Vendas', icone: 'point_of_sale', tela: 'VENDAS', pronta: true },
+  { rota: '/pacotes', titulo: 'Pacotes', icone: 'card_membership', tela: 'PACOTES', pronta: true },
+  { rota: '/caixa', titulo: 'Caixa', icone: 'payments', tela: 'CAIXA', pronta: true },
   { rota: '/compras', titulo: 'Compras', icone: 'add_shopping_cart', tela: 'COMPRAS', pronta: true },
   { rota: '/financeiro', titulo: 'Financeiro', icone: 'account_balance_wallet', tela: 'FINANCEIRO', pronta: true },
   { rota: '/relatorios', titulo: 'Relatorios', icone: 'bar_chart', tela: 'RELATORIOS', pronta: true },
   { rota: '/lembretes', titulo: 'Lembretes', icone: 'chat', tela: 'LEMBRETES', pronta: true },
+  { rota: '/configuracoes', titulo: 'Configuracoes', icone: 'settings', tela: 'CONFIGURACOES', pronta: true },
 ];
 
 /**

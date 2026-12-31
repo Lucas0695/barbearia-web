@@ -51,6 +51,13 @@
       <mat-progress-bar mode="indeterminate" />
     }
 
+    @for (texto of avisos(); track texto) {
+      <p class="fechado">
+        <mat-icon>event_busy</mat-icon>
+        {{ texto }}
+      </p>
+    }
+
     <div class="horarios">
       @for (item of agendamentos(); track item.id) {
         <div class="horario" [class]="classeDoStatus(item.status)">

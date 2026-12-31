@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -17,6 +18,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { VendaService } from '../../core/api/venda.service';
 import { Venda } from '../../core/models/api.models';
 import { paraDataIso } from '../../core/util/data';
+import { mensagemDeErro } from '../../core/util/erro';
 import { Comanda, DadosDaComanda } from './comanda';
 
 /** Vendas do dia, com o fechamento do caixa embaixo. */
@@ -58,10 +60,16 @@ export class Vendas {
   protected readonly porFormaDePagamento = computed(() => {
     const mapa = new Map<string, number>();
     for (const venda of this.validas()) {
-      mapa.set(venda.formaPagamento, (mapa.get(venda.formaPagamento) ?? 0) + venda.total);
+      for (const pagamento of venda.pagamentos) {
+        const forma = pagamento.formaPagamento;
+        mapa.set(forma, (mapa.get(forma) ?? 0) + pagamento.valor);
+      }
     }
     return [...mapa.entries()].map(([forma, valor]) => ({ forma, valor }));
   });
+
+  protected readonly taxasDoDia = computed(() =>
+    this.validas().reduce((soma, v) => soma + v.taxaTotal, 0));
 
   constructor() {
     this.carregar();
@@ -99,8 +107,8 @@ export class Vendas {
     }
   }
 
-  protected abrirComanda(agendamentoId?: number): void {
-    const dados: DadosDaComanda = { agendamentoId };
+  protected abrirComanda(): void {
+    const dados: DadosDaComanda = {};
 
     this.dialog.open(Comanda, { data: dados, autoFocus: 'first-tabbable', maxWidth: '95vw' })
       .afterClosed()
@@ -121,11 +129,24 @@ export class Vendas {
         this.aviso.open('Venda estornada', 'Fechar', { duration: 3000 });
         this.carregar();
       },
+      // Ex: a comissao dessa venda ja foi paga ao profissional.
+      error: (falha: HttpErrorResponse) => {
+        if (falha.status === 400 || falha.status === 409) {
+          this.aviso.open(mensagemDeErro(falha, 'Nao consegui estornar.'), 'Fechar', { duration: 8000 });
+        }
+      },
     });
   }
 
   /** Resumo dos itens para caber numa celula: "2x Corte, 1x Pomada". */
   protected resumoDosItens(venda: Venda): string {
-    return venda.itens.map((i) => i.quantidade + 'x ' + i.descricao).join(', ');
+    return venda.itens
+      .map((i) => i.quantidade + 'x ' + i.descricao + (i.assinaturaId ? ' (pacote)' : ''))
+      .join(', ');
+  }
+
+  protected formasDaVenda(venda: Venda): string {
+    return venda.pagamentos.map((p) => p.formaPagamento).join(' + ')
+      || (venda.itens.some((i) => i.assinaturaId) ? 'PACOTE' : '-');
   }
 }

@@ -69,6 +69,11 @@
     @if (erro()) {
       <p class="erro" role="alert">{{ erro() }}</p>
     }
+    @if (oferecerEncaixe()) {
+      <mat-checkbox formControlName="encaixe">
+        E um encaixe: aceitar fora do expediente ou em folga
+      </mat-checkbox>
+    }
   </form>
 </mat-dialog-content>
 

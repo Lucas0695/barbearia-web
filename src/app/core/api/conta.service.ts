@@ -50,6 +50,8 @@ export interface QuitarContaRequest {
   /** Em branco, usa o valor da conta. Informar registra juros, multa ou desconto. */
   valorPago?: number | null;
   formaPagamento: FormaPagamento;
+  /** So em DINHEIRO: entra ou sai da gaveta do caixa aberto. Em branco = sim. */
+  usarCaixa?: boolean;
 }
 
 export interface ResumoFinanceiro {
@@ -62,6 +64,8 @@ export interface ResumoFinanceiro {
   vencidoAPagar: number;
   vencidoAReceber: number;
   faturamentoDeVendas: number;
+  /** Descontos da maquininha. */
+  taxas: number;
   saldoPrevisto: number;
   saldoRealizado: number;
 }

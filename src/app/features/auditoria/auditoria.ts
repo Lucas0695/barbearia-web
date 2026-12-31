@@ -13,8 +13,9 @@ import { environment } from '../../../environments/environment';
 import { ErroApi } from '../../core/models/api.models';
 
 type EntidadeAuditavel =
-  | 'CLIENTE' | 'SERVICO' | 'PROFISSIONAL' | 'AGENDAMENTO'
-  | 'VENDA' | 'PRODUTO' | 'CONTA' | 'USUARIO';
+  | 'PESSOA' | 'SERVICO' | 'PROFISSIONAL' | 'AGENDAMENTO'
+  | 'VENDA' | 'PRODUTO' | 'CONTA' | 'COMPRA' | 'USUARIO'
+  | 'PLANO' | 'ASSINATURA' | 'ACERTO_COMISSAO' | 'BLOQUEIO_AGENDA';
 
 interface Alteracao {
   de: unknown;
@@ -51,8 +52,9 @@ export class Auditoria {
   private readonly http = inject(HttpClient);
 
   protected readonly entidades: EntidadeAuditavel[] = [
-    'CLIENTE', 'SERVICO', 'PROFISSIONAL', 'AGENDAMENTO',
-    'VENDA', 'PRODUTO', 'CONTA', 'USUARIO',
+    'PESSOA', 'SERVICO', 'PROFISSIONAL', 'AGENDAMENTO',
+    'VENDA', 'PRODUTO', 'CONTA', 'COMPRA', 'USUARIO',
+    'PLANO', 'ASSINATURA', 'ACERTO_COMISSAO', 'BLOQUEIO_AGENDA',
   ];
 
   protected readonly revisoes = signal<Revisao[]>([]);

@@ -1,5 +1,5 @@
 <h2 mat-dialog-title>
-  @if (dados.agendamentoId) {
+  @if (dados.agendamento) {
     Lancar atendimento do horario
   } @else {
     Nova venda
@@ -8,13 +8,6 @@
 
 <mat-dialog-content>
   <form [formGroup]="formulario" class="comanda">
-
-    @if (dados.agendamentoId) {
-      <p class="do-agendamento">
-        Cliente, profissional e servico vem do horario marcado. Acrescente itens abaixo
-        se o cliente levou mais alguma coisa.
-      </p>
-    }
 
     <div class="lado-a-lado">
       <mat-form-field appearance="outline">
@@ -25,7 +18,7 @@
             <mat-option [value]="cliente.id">{{ cliente.nome }}</mat-option>
           }
         </mat-select>
-        <mat-hint>Sem cliente, a venda nao entra no lembrete de WhatsApp.</mat-hint>
+        <mat-hint>Sem cliente, nao entra nos lembretes.</mat-hint>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
@@ -74,17 +67,40 @@
             <input matInput type="number" min="1" max="999" formControlName="quantidade" />
           </mat-form-field>
 
-          <mat-form-field appearance="outline" class="preco">
-            <mat-label>Preco</mat-label>
-            <span matTextPrefix>R$&nbsp;</span>
-            <input matInput type="number" step="0.01" min="0" formControlName="precoUnitario" />
-          </mat-form-field>
+          @if (item.get('assinaturaId')?.value) {
+            <span class="preco no-pacote">No pacote</span>
+          } @else {
+            <mat-form-field appearance="outline" class="preco">
+              <mat-label>Preco</mat-label>
+              <span matTextPrefix>R$&nbsp;</span>
+              <input matInput type="number" step="0.01" min="0" formControlName="precoUnitario" />
+            </mat-form-field>
+          }
 
           <button mat-icon-button type="button" (click)="removerItem(i)"
-                  [disabled]="itens.length === 1 && !dados.agendamentoId"
+                  [disabled]="itens.length === 1"
                   aria-label="Remover item">
             <mat-icon>delete</mat-icon>
           </button>
+
+          @if (cobertura(item); as c) {
+            <div class="pacote">
+              @if (c.impedimento && !item.get('assinaturaId')?.value) {
+                <p class="alerta-pacote">
+                  {{ c.assinatura.planoNome }}: {{ c.impedimento }}. O servico sera cobrado a parte.
+                </p>
+              } @else {
+                <mat-checkbox [checked]="item.get('assinaturaId')?.value !== null"
+                              (change)="alternarPacote(item, c.assinatura, $event.checked)">
+                  Usar o pacote {{ c.assinatura.planoNome }}
+                  ({{ c.assinatura.situacao.ilimitado ? 'ilimitado' : c.assinatura.situacao.saldo + ' uso(s) disponivel(is)' }})
+                </mat-checkbox>
+                @if (c.impedimento) {
+                  <p class="alerta-pacote">O pacote {{ c.impedimento }}.</p>
+                }
+              }
+            </div>
+          }
 
           @if (faltaEstoque(item)) {
             <p class="alerta-estoque">
@@ -109,28 +125,62 @@
 
     <div class="lado-a-lado">
       <mat-form-field appearance="outline">
-        <mat-label>Forma de pagamento</mat-label>
-        <mat-select formControlName="formaPagamento">
-          @for (forma of formasDePagamento; track forma) {
-            <mat-option [value]="forma">{{ forma }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
         <mat-label>Desconto</mat-label>
         <span matTextPrefix>R$&nbsp;</span>
         <input matInput type="number" step="0.01" min="0" formControlName="desconto" />
-        @if (descontoExcessivo()) {
-          <mat-error>Maior que o valor dos itens</mat-error>
-        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Observacoes</mat-label>
+        <input matInput formControlName="observacoes" />
       </mat-form-field>
     </div>
+    @if (descontoExcessivo()) {
+      <p class="erro">O desconto e maior que o valor dos itens.</p>
+    }
 
-    <mat-form-field appearance="outline">
-      <mat-label>Observacoes</mat-label>
-      <input matInput formControlName="observacoes" />
-    </mat-form-field>
+    @if (total() > 0) {
+      <div class="pagamentos" formArrayName="pagamentos">
+        @for (pagamento of pagamentos.controls; track pagamento; let i = $index, ultimo = $last) {
+          <div class="pagamento" [formGroupName]="i">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Forma</mat-label>
+              <mat-select formControlName="forma">
+                @for (forma of formasDePagamento; track forma) {
+                  <mat-option [value]="forma">{{ forma }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            @if (ultimo) {
+              <strong class="restante">{{ restante() | currency: 'BRL' }}</strong>
+            } @else {
+              <mat-form-field appearance="outline" class="preco" subscriptSizing="dynamic" floatLabel="always">
+                <mat-label>Valor</mat-label>
+                <span matTextPrefix>R$&nbsp;</span>
+                <input matInput type="number" step="0.01" min="0.01" formControlName="valor" />
+              </mat-form-field>
+            }
+
+            @if (pagamentos.length > 1) {
+              <button mat-icon-button type="button" (click)="removerPagamento(i)"
+                      aria-label="Remover forma de pagamento">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </div>
+        }
+
+        @if (pagamentos.length > 1 && divisaoInvalida()) {
+          <p class="dica">Digite quanto foi em cada forma. A ultima fica com o que faltar.</p>
+        }
+
+        <button mat-stroked-button type="button" (click)="dividirPagamento()">
+          <mat-icon>call_split</mat-icon>
+          Dividir pagamento
+        </button>
+      </div>
+    }
 
     <mat-checkbox formControlName="permitirEstoqueNegativo">
       Permitir vender produto sem saldo em estoque
@@ -145,19 +195,16 @@
       <strong class="destaque">{{ total() | currency: 'BRL' }}</strong>
     </div>
 
-    @if (dados.agendamentoId) {
-      <p class="dica">O total acima nao conta o servico do horario, que o backend acrescenta.</p>
-    }
-
-    @if (erro()) {
-      <p class="erro" role="alert">{{ erro() }}</p>
-    }
   </form>
 </mat-dialog-content>
 
+@if (erro()) {
+  <p class="erro-do-formulario" role="alert">{{ erro() }}</p>
+}
+
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close [disabled]="salvando()">Cancelar</button>
-  <button mat-flat-button (click)="salvar()" [disabled]="salvando() || descontoExcessivo()">
+  <button mat-flat-button (click)="salvar()" [disabled]="salvando() || descontoExcessivo() || divisaoInvalida()">
     Lancar venda
   </button>
 </mat-dialog-actions>
