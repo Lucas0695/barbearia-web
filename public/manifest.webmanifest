@@ -1,6 +1,9 @@
 {
-  "name": "barbearia-web",
-  "short_name": "barbearia-web",
+  "name": "LSA Barber",
+  "short_name": "LSA Barber",
+  "lang": "pt-BR",
+  "background_color": "#0d0d0f",
+  "theme_color": "#0d0d0f",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

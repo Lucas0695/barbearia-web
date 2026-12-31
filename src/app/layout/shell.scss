@@ -13,16 +13,12 @@ mat-sidenav {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 1.25rem 1rem;
+  padding: 0.875rem 1rem;
   margin-bottom: 0.25rem;
   border-bottom: 1px solid var(--app-borda);
   font-weight: 600;
   font-size: 1.0625rem;
   letter-spacing: 0.02em;
-
-  mat-icon {
-    color: var(--app-dourado);
-  }
 }
 
 // O item ativo ganha a faixa dourada a esquerda: no escuro, so mudar o fundo some.
@@ -82,10 +78,49 @@ mat-toolbar {
   }
 }
 
+// Barra em cima, conteudo rolando no meio e, no celular, navegacao embaixo.
+mat-sidenav-content {
+  display: flex;
+  flex-direction: column;
+}
+
+mat-toolbar {
+  flex: none;
+}
+
+.barra-de-baixo {
+  display: flex;
+  flex: none;
+  background: var(--app-lateral);
+  border-top: 1px solid var(--app-borda);
+
+  a,
+  button {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    min-width: 0;
+    padding: 0.5rem 0.25rem;
+    border: 0;
+    background: none;
+    color: var(--app-texto-fraco);
+    font: inherit;
+    font-size: 0.6875rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .aqui {
+    color: var(--app-dourado);
+  }
+}
+
 .conteudo {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 1.25rem;
-  // Desconta a altura da toolbar para o scroll ficar so no conteudo.
-  height: calc(100dvh - 64px);
   overflow: auto;
   background: var(--app-fundo);
 }

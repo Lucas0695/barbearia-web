@@ -104,18 +104,32 @@
 
 /* No celular o cartao vira duas linhas, em vez de espremer tudo lado a lado. */
 @media (max-width: 600px) {
-  .horario {
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  .navegacao-do-dia {
+    flex: 1 1 100%;
+    justify-content: space-between;
   }
 
-  .detalhes {
-    flex-basis: calc(100% - 5.5rem);
+  .horario {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.25rem 0.75rem;
+    padding: 0.75rem 0.25rem 0.75rem 0.75rem;
+
+    > button {
+      grid-area: 1 / 3;
+      margin-top: -0.5rem;
+    }
+  }
+
+  .hora {
+    min-width: 3.75rem;
   }
 
   .valor {
-    align-items: flex-start;
+    grid-area: 2 / 2;
     flex-direction: row;
+    align-items: baseline;
     gap: 0.75rem;
   }
 }

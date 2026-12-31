@@ -44,6 +44,9 @@ const MENU: ItemDeMenu[] = [
   { rota: '/configuracoes', titulo: 'Configuracoes', icone: 'settings', tela: 'CONFIGURACOES', pronta: true },
 ];
 
+/** O que o balcao mais usa, em ordem. Na barra de baixo do celular entram os 3 primeiros liberados. */
+const MAIS_USADAS: CodigoTela[] = ['AGENDA', 'VENDAS', 'CLIENTES', 'CAIXA', 'FINANCEIRO'];
+
 /**
  * Casca do sistema: barra superior, menu lateral e o conteudo.
  *
@@ -82,6 +85,11 @@ export class Shell {
     this.perfil();
     return MENU.filter((item) => this.auth.podeVisualizar(item.tela));
   });
+
+  protected readonly atalhos = computed(() =>
+    MAIS_USADAS.map((tela) => this.itens().find((item) => item.tela === tela))
+      .filter((item) => item !== undefined)
+      .slice(0, 3));
 
   /** Usuarios e auditoria nao tem tela propria: quem manda e o papel, igual no backend. */
   protected readonly podeGerenciarUsuarios = computed(() => {

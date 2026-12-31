@@ -21,7 +21,7 @@
       <table mat-table [dataSource]="usuarios()">
         <ng-container matColumnDef="nome">
           <th mat-header-cell *matHeaderCellDef>Nome</th>
-          <td mat-cell *matCellDef="let u">
+          <td mat-cell *matCellDef="let u" data-cartao="titulo">
             {{ u.nome }}
             @if (u.id === meuId) {
               <small class="voce">voce</small>
@@ -31,17 +31,17 @@
 
         <ng-container matColumnDef="login">
           <th mat-header-cell *matHeaderCellDef>Login</th>
-          <td mat-cell *matCellDef="let u">{{ u.login }}</td>
+          <td mat-cell *matCellDef="let u" data-rotulo="Login">{{ u.login }}</td>
         </ng-container>
 
         <ng-container matColumnDef="nivel">
           <th mat-header-cell *matHeaderCellDef>Nivel</th>
-          <td mat-cell *matCellDef="let u">{{ u.role }}</td>
+          <td mat-cell *matCellDef="let u" data-rotulo="Nivel">{{ u.role }}</td>
         </ng-container>
 
         <ng-container matColumnDef="situacao">
           <th mat-header-cell *matHeaderCellDef>Situacao</th>
-          <td mat-cell *matCellDef="let u">
+          <td mat-cell *matCellDef="let u" data-cartao="destaque">
             @if (u.ativo) {
               <span class="etiqueta ativo">Ativo</span>
             } @else {

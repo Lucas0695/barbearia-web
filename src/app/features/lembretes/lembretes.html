@@ -168,22 +168,22 @@
               <table mat-table [dataSource]="pendentes()">
                 <ng-container matColumnDef="nome">
                   <th mat-header-cell *matHeaderCellDef>Cliente</th>
-                  <td mat-cell *matCellDef="let p">{{ p.nome }}</td>
+                  <td mat-cell *matCellDef="let p" data-cartao="titulo">{{ p.nome }}</td>
                 </ng-container>
 
                 <ng-container matColumnDef="telefone">
                   <th mat-header-cell *matHeaderCellDef>Telefone</th>
-                  <td mat-cell *matCellDef="let p">{{ formatarTelefone(p.telefone) }}</td>
+                  <td mat-cell *matCellDef="let p" data-rotulo="Telefone">{{ formatarTelefone(p.telefone) }}</td>
                 </ng-container>
 
                 <ng-container matColumnDef="diasSemVisita">
                   <th mat-header-cell *matHeaderCellDef class="numero">Sem vir ha</th>
-                  <td mat-cell *matCellDef="let p" class="numero">{{ p.diasSemVisita }} dias</td>
+                  <td mat-cell *matCellDef="let p" data-cartao="destaque" class="numero">{{ p.diasSemVisita }} dias</td>
                 </ng-container>
 
                 <ng-container matColumnDef="mensagem">
                   <th mat-header-cell *matHeaderCellDef>Mensagem que vai</th>
-                  <td mat-cell *matCellDef="let p" class="mensagem">{{ p.mensagem }}</td>
+                  <td mat-cell *matCellDef="let p" data-rotulo="Mensagem que vai" class="mensagem">{{ p.mensagem }}</td>
                 </ng-container>
 
                 <ng-container matColumnDef="acoes">
@@ -215,12 +215,12 @@
             <table mat-table [dataSource]="enviados()">
               <ng-container matColumnDef="dataHora">
                 <th mat-header-cell *matHeaderCellDef>Hora</th>
-                <td mat-cell *matCellDef="let l">{{ l.dataHora.slice(11, 16) }}</td>
+                <td mat-cell *matCellDef="let l" data-rotulo="Hora">{{ l.dataHora.slice(11, 16) }}</td>
               </ng-container>
 
               <ng-container matColumnDef="cliente">
                 <th mat-header-cell *matHeaderCellDef>Cliente</th>
-                <td mat-cell *matCellDef="let l">
+                <td mat-cell *matCellDef="let l" data-cartao="titulo">
                   {{ l.clienteNome }}
                   <small class="origem">
                     {{ l.usuarioNome ? 'por ' + l.usuarioNome : 'automatico' }}
@@ -230,7 +230,7 @@
 
               <ng-container matColumnDef="status">
                 <th mat-header-cell *matHeaderCellDef>Situacao</th>
-                <td mat-cell *matCellDef="let l">
+                <td mat-cell *matCellDef="let l" data-cartao="destaque">
                   @if (l.status === 'ENVIADO') {
                     <span class="etiqueta ativo">Enviado</span>
                   } @else if (l.status === 'SIMULADO') {
@@ -245,7 +245,7 @@
 
               <ng-container matColumnDef="mensagem">
                 <th mat-header-cell *matHeaderCellDef>Mensagem</th>
-                <td mat-cell *matCellDef="let l" class="mensagem">{{ l.mensagem }}</td>
+                <td mat-cell *matCellDef="let l" data-rotulo="Mensagem" class="mensagem">{{ l.mensagem }}</td>
               </ng-container>
 
               <tr mat-header-row *matHeaderRowDef="colunasEnviados"></tr>

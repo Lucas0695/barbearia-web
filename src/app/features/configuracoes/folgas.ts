@@ -119,6 +119,10 @@ import { mensagemDeErro } from '../../core/util/erro';
     }
     small { display: block; color: var(--app-texto-fraco); }
     .erro { color: var(--app-vermelho); }
+    @media (max-width: 600px) {
+      .nova mat-form-field { flex: 1 1 8rem; min-width: 0; }
+      .nova button { flex: 1 1 100%; height: 2.75rem; }
+    }
   `,
 })
 export class Folgas {

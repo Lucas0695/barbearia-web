@@ -42,32 +42,32 @@
       <table mat-table [dataSource]="vendas()">
         <ng-container matColumnDef="hora">
           <th mat-header-cell *matHeaderCellDef>Hora</th>
-          <td mat-cell *matCellDef="let v">{{ v.dataHora | date: 'HH:mm' }}</td>
+          <td mat-cell *matCellDef="let v" data-rotulo="Hora">{{ v.dataHora | date: 'HH:mm' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="cliente">
           <th mat-header-cell *matHeaderCellDef>Cliente</th>
-          <td mat-cell *matCellDef="let v">{{ v.clienteNome ?? 'Avulso' }}</td>
+          <td mat-cell *matCellDef="let v" data-cartao="titulo">{{ v.clienteNome ?? 'Avulso' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="profissional">
           <th mat-header-cell *matHeaderCellDef>Profissional</th>
-          <td mat-cell *matCellDef="let v">{{ v.profissionalNome }}</td>
+          <td mat-cell *matCellDef="let v" data-rotulo="Profissional">{{ v.profissionalNome }}</td>
         </ng-container>
 
         <ng-container matColumnDef="itens">
           <th mat-header-cell *matHeaderCellDef>Itens</th>
-          <td mat-cell *matCellDef="let v" class="itens-da-venda">{{ resumoDosItens(v) }}</td>
+          <td mat-cell *matCellDef="let v" data-rotulo="Itens" class="itens-da-venda">{{ resumoDosItens(v) }}</td>
         </ng-container>
 
         <ng-container matColumnDef="pagamento">
           <th mat-header-cell *matHeaderCellDef>Pagamento</th>
-          <td mat-cell *matCellDef="let v">{{ formasDaVenda(v) }}</td>
+          <td mat-cell *matCellDef="let v" data-rotulo="Pagamento">{{ formasDaVenda(v) }}</td>
         </ng-container>
 
         <ng-container matColumnDef="total">
           <th mat-header-cell *matHeaderCellDef class="numero">Total</th>
-          <td mat-cell *matCellDef="let v" class="numero">
+          <td mat-cell *matCellDef="let v" data-cartao="destaque" class="numero">
             @if (v.status === 'CANCELADA') {
               <span class="estornada">{{ v.total | currency: 'BRL' }}</span>
             } @else {

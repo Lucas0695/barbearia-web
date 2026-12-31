@@ -13,19 +13,17 @@
 }
 
 mat-card-header {
+  justify-content: center;
   margin-bottom: 1rem;
+  text-align: center;
 }
 
-// Mesma marca da barra lateral, para a entrada nao parecer outro sistema.
-.marca {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  letter-spacing: 0.02em;
-
-  mat-icon {
-    color: var(--app-dourado);
-  }
+.marca img {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  margin: 0.5rem auto 1rem;
 }
 
 form {

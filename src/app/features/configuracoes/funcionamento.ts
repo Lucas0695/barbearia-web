@@ -110,6 +110,11 @@ const DIAS = ['Segunda', 'Terca', 'Quarta', 'Quinta', 'Sexta', 'Sabado', 'Doming
     .fechado { color: var(--app-texto-fraco); }
     .erro { color: var(--app-vermelho); }
     .barra { margin-top: 1rem; }
+    @media (max-width: 600px) {
+      .dia { display: grid; grid-template-columns: 1fr 1fr; padding: 0.5rem 0 0.75rem; }
+      .dia mat-checkbox { grid-column: 1 / -1; }
+      .dia mat-form-field { width: auto; min-width: 0; }
+    }
   `,
 })
 export class Funcionamento {

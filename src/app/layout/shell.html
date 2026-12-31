@@ -3,8 +3,8 @@
                [opened]="telaPequena() ? gavetaAberta() : true"
                (closedStart)="gavetaAberta.set(false)">
     <div class="marca">
-      <mat-icon>content_cut</mat-icon>
-      <span>Barbearia</span>
+      <img src="logo-topo.png" alt="LSA" width="80" height="44" />
+      <span>Barber</span>
     </div>
 
     <mat-nav-list>
@@ -46,9 +46,7 @@
   <mat-sidenav-content>
     <mat-toolbar>
       @if (telaPequena()) {
-        <button mat-icon-button (click)="alternarGaveta()" aria-label="Abrir menu">
-          <mat-icon>menu</mat-icon>
-        </button>
+        <img src="logo-topo.png" alt="LSA Barber" width="69" height="38" />
       }
 
       <span class="espaco"></span>
@@ -96,5 +94,24 @@
     <main class="conteudo">
       <router-outlet />
     </main>
+
+    @if (telaPequena()) {
+      <nav class="barra-de-baixo" aria-label="Principal">
+        <a routerLink="/inicio" routerLinkActive="aqui">
+          <mat-icon>home</mat-icon>
+          Inicio
+        </a>
+        @for (item of atalhos(); track item.rota) {
+          <a [routerLink]="item.rota" routerLinkActive="aqui">
+            <mat-icon>{{ item.icone }}</mat-icon>
+            {{ item.titulo }}
+          </a>
+        }
+        <button type="button" (click)="alternarGaveta()">
+          <mat-icon>menu</mat-icon>
+          Menu
+        </button>
+      </nav>
+    }
   </mat-sidenav-content>
 </mat-sidenav-container>

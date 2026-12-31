@@ -60,3 +60,10 @@
   font-size: 0.75rem;
   color: var(--mat-sys-on-surface-variant);
 }
+
+@media (max-width: 600px) {
+  .navegacao-do-dia {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+}
