@@ -74,7 +74,10 @@ export class Inicio {
 
   protected readonly acoes = computed(() => {
     this.perfil();
-    return ACOES.filter((acao) => this.auth.podeVisualizar(acao.tela));
+    // Atalho que cadastra exige permissao de editar: para quem so ve, o formulario nem
+    // abriria na tela de destino, e o botao pareceria quebrado.
+    return ACOES.filter((acao) => this.auth.podeVisualizar(acao.tela)
+      && (!acao.abrirNovo || this.auth.podeEditar(acao.tela)));
   });
 
   /** Manha, tarde ou noite - so para a tela nao abrir com um "Ola" seco. */
