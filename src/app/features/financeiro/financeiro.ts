@@ -14,7 +14,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { Conta, ContaService, ResumoFinanceiro, StatusConta, TipoConta } from '../../core/api/conta.service';
@@ -30,7 +30,7 @@ import { QuitarForm } from './quitar-form';
  */
 @Component({
   selector: 'app-financeiro',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideDataBrasileira()],
   imports: [
     CurrencyPipe, DatePipe, ReactiveFormsModule, MatCardModule, MatTableModule, MatButtonModule,
     MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,

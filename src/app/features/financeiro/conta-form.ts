@@ -9,7 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
@@ -26,7 +26,7 @@ const CATEGORIAS = [
 
 @Component({
   selector: 'app-conta-form',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideDataBrasileira()],
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatSelectModule, MatDatepickerModule, MatButtonToggleModule,

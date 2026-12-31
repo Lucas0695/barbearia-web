@@ -6,7 +6,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -26,7 +26,7 @@ export interface DadosDoFormularioDePessoa {
  */
 @Component({
   selector: 'app-pessoa-form',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideDataBrasileira()],
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatDatepickerModule, MatIconModule, MatCheckboxModule,

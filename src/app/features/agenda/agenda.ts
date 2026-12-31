@@ -14,7 +14,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { AgendamentoService } from '../../core/api/agendamento.service';
@@ -33,7 +33,7 @@ import { AgendamentoForm, DadosDoAgendamento } from './agendamento-form';
  */
 @Component({
   selector: 'app-agenda',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideDataBrasileira()],
   imports: [
     CurrencyPipe, ReactiveFormsModule, MatCardModule, MatButtonModule, MatIconModule,
     MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule,

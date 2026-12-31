@@ -90,7 +90,7 @@
         <ng-container matColumnDef="vencimento">
           <th mat-header-cell *matHeaderCellDef>Vence</th>
           <td mat-cell *matCellDef="let c">
-            {{ c.dataVencimento }}
+            {{ c.dataVencimento | date: 'dd/MM/yyyy' }}
             @if (c.vencida) {
               <small class="atraso">{{ c.diasEmAtraso }}d de atraso</small>
             }

@@ -11,7 +11,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { VendaService } from '../../core/api/venda.service';
@@ -22,7 +22,7 @@ import { Comanda, DadosDaComanda } from './comanda';
 /** Vendas do dia, com o fechamento do caixa embaixo. */
 @Component({
   selector: 'app-vendas',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideDataBrasileira()],
   imports: [
     CurrencyPipe, DatePipe, MatCardModule, MatTableModule, MatButtonModule, MatIconModule,
     MatFormFieldModule, MatInputModule, MatDatepickerModule, MatProgressBarModule,

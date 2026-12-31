@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -8,7 +8,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 
 import { ErroApi, FormaPagamento } from '../../core/models/api.models';
 import { Conta, ContaService, QuitarContaRequest } from '../../core/api/conta.service';
@@ -22,9 +22,9 @@ import { paraDataIso } from '../../core/util/data';
  */
 @Component({
   selector: 'app-quitar-form',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideDataBrasileira()],
   imports: [
-    CurrencyPipe, ReactiveFormsModule, MatDialogModule, MatFormFieldModule,
+    CurrencyPipe, DatePipe, ReactiveFormsModule, MatDialogModule, MatFormFieldModule,
     MatInputModule, MatButtonModule, MatSelectModule, MatDatepickerModule,
   ],
   template: `
@@ -35,7 +35,7 @@ import { paraDataIso } from '../../core/util/data';
     <mat-dialog-content>
       <p class="resumo">
         Valor da conta: <strong>{{ conta.valor | currency: 'BRL' }}</strong>
-        &nbsp;|&nbsp; vence em {{ conta.dataVencimento }}
+        &nbsp;|&nbsp; vence em {{ conta.dataVencimento | date: 'dd/MM/yyyy' }}
         @if (conta.vencida) {
           <span class="atraso">({{ conta.diasEmAtraso }} dias de atraso)</span>
         }

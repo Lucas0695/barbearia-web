@@ -7,7 +7,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideDataBrasileira } from '../../core/i18n/data-pt-br';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { Agendamento, Pessoa, ErroApi, Profissional, Servico } from '../../core/models/api.models';
@@ -26,7 +26,7 @@ export interface DadosDoAgendamento {
 /** Marcar e reagendar horario. O fim do atendimento e calculado pelo backend. */
 @Component({
   selector: 'app-agendamento-form',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideDataBrasileira()],
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatSelectModule, MatDatepickerModule,
