@@ -17,6 +17,7 @@ em relacao ao backend das Fases 1 a 8:
 - Interceptor com tratamento de 401/403, layout com menu montado pelas permissoes
 - PWA (manifest + service worker), locale pt-BR
 - Troca de contexto do MASTER
+- "Alterar meu login" no menu da conta (pede a senha atual)
 
 ### Cadastros
 

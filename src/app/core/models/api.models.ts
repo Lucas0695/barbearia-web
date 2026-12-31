@@ -16,6 +16,11 @@ export interface LoginRequest {
   senha: string;
 }
 
+export interface AlterarLoginRequest {
+  login: string;
+  senhaAtual: string;
+}
+
 export interface LoginResponse {
   token: string;
   usuarioId: number;
@@ -37,6 +42,7 @@ export interface TelaPermissao {
 export interface MeResponse {
   id: number;
   nome: string;
+  login: string;
   role: Papel;
   empresaAtual: number | null;
   /** MASTER enxerga tudo sem precisar de permissao atribuida. */

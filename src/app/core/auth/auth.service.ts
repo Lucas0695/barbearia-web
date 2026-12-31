@@ -5,7 +5,7 @@ import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
-  CodigoTela, ContextoResponse, Empresa, LoginRequest, LoginResponse, MeResponse,
+  AlterarLoginRequest, CodigoTela, ContextoResponse, Empresa, LoginRequest, LoginResponse, MeResponse,
 } from '../models/api.models';
 
 const CHAVE_TOKEN = 'barbearia.token';
@@ -64,6 +64,12 @@ export class AuthService {
   /** Carrega o perfil e as telas liberadas. Chamado depois do login e ao abrir o app. */
   carregarPerfil(): Observable<MeResponse> {
     return this.http.get<MeResponse>(`${environment.apiUrl}/me`)
+      .pipe(tap((perfil) => this._perfil.set(perfil)));
+  }
+
+  /** Troca o proprio login. O token nao muda: ele guarda o id do usuario, nao o login. */
+  alterarLogin(dados: AlterarLoginRequest): Observable<MeResponse> {
+    return this.http.patch<MeResponse>(`${environment.apiUrl}/me/login`, dados)
       .pipe(tap((perfil) => this._perfil.set(perfil)));
   }
 

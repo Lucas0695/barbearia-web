@@ -1,10 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -12,6 +14,7 @@ import { map } from 'rxjs';
 
 import { AuthService } from '../core/auth/auth.service';
 import { CodigoTela } from '../core/models/api.models';
+import { AlterarLoginForm } from './alterar-login-form';
 
 interface ItemDeMenu {
   rota: string;
@@ -47,7 +50,7 @@ const MENU: ItemDeMenu[] = [
   selector: 'app-shell',
   imports: [
     RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatSidenavModule,
-    MatListModule, MatIconModule, MatButtonModule, MatMenuModule,
+    MatListModule, MatIconModule, MatButtonModule, MatMenuModule, MatDialogModule,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -55,6 +58,8 @@ const MENU: ItemDeMenu[] = [
 export class Shell {
 
   private readonly auth = inject(AuthService);
+  private readonly dialog = inject(MatDialog);
+  private readonly aviso = inject(MatSnackBar);
   private readonly breakpoints = inject(BreakpointObserver);
 
   /** No celular o menu vira gaveta sobreposta; no desktop fica fixo ao lado. */
@@ -97,6 +102,16 @@ export class Shell {
     if (this.telaPequena()) {
       this.gavetaAberta.set(false);
     }
+  }
+
+  protected alterarLogin(): void {
+    this.dialog.open(AlterarLoginForm, { autoFocus: 'first-tabbable' })
+      .afterClosed()
+      .subscribe((novo?: string) => {
+        if (novo) {
+          this.aviso.open('Pronto. Da proxima vez, entre com ' + novo, 'Fechar', { duration: 6000 });
+        }
+      });
   }
 
   protected sair(): void {
