@@ -9,6 +9,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../../core/auth/auth.service';
 import { ConfiguracaoService } from '../../core/api/configuracao.service';
 import { mensagemDeErro } from '../../core/util/erro';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 /** Percentual que a maquininha desconta. Vale dali em diante: venda antiga guarda a taxa do dia. */
 @Component({
@@ -17,8 +18,8 @@ import { mensagemDeErro } from '../../core/util/erro';
   template: `
     <form [formGroup]="formulario" class="taxas" (ngSubmit)="salvar()">
       <p class="aviso-do-formulario">
-        O desconto entra no lucro, no saldo do Financeiro e nos relatorios. Vale para as proximas
-        vendas; as antigas continuam com a taxa do dia. Dinheiro nao tem taxa.
+        O desconto entra no lucro, no saldo do Financeiro e nos relatórios. Vale para as próximas
+        vendas; as antigas continuam com a taxa do dia. Dinheiro não tem taxa.
       </p>
 
       @for (campo of campos; track campo.nome) {
@@ -59,8 +60,8 @@ export class Taxas {
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly campos = [
-    { nome: 'debito', rotulo: 'Debito' },
-    { nome: 'credito', rotulo: 'Credito' },
+    { nome: 'debito', rotulo: 'Débito' },
+    { nome: 'credito', rotulo: 'Crédito' },
     { nome: 'pix', rotulo: 'Pix' },
     { nome: 'outro', rotulo: 'Outro' },
   ];
@@ -79,7 +80,7 @@ export class Taxas {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
     this.salvando.set(true);
@@ -91,7 +92,7 @@ export class Taxas {
       },
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui salvar as taxas.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui salvar as taxas.'));
       },
     });
   }

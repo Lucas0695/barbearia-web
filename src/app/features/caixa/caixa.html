@@ -36,7 +36,7 @@
           @if (atual(); as caixa) {
             @if (abertoDeOutroDia()) {
               <p class="aviso-do-formulario">
-                Esse caixa esta aberto desde {{ caixa.abertoEm | date: 'dd/MM' }}. Feche e abra outro
+                Esse caixa está aberto desde {{ caixa.abertoEm | date: 'dd/MM' }}. Feche e abra outro
                 para conferir um dia de cada vez.
               </p>
             }
@@ -50,7 +50,7 @@
               <span class="espaco"></span>
               @if (podeEditar) {
                 <button mat-stroked-button (click)="agir('SANGRIA')">Retirar dinheiro</button>
-                <button mat-stroked-button (click)="agir('SUPRIMENTO')">Reforcar troco</button>
+                <button mat-stroked-button (click)="agir('SUPRIMENTO')">Reforçar troco</button>
                 <button mat-flat-button (click)="agir('FECHAR')">
                   <mat-icon>lock</mat-icon>
                   Fechar caixa
@@ -61,8 +61,8 @@
             <ng-container [ngTemplateOutlet]="extrato" [ngTemplateOutletContext]="{ $implicit: caixa }" />
           } @else if (!carregando()) {
             <p class="vazio">
-              O caixa esta fechado. Vendas em dinheiro sao lancadas do mesmo jeito, mas nao entram
-              em nenhuma conferencia.
+              O caixa está fechado. Vendas em dinheiro são lançadas do mesmo jeito, mas não entram
+              em nenhuma conferência.
             </p>
             @if (podeEditar) {
               <div class="barra">
@@ -92,7 +92,7 @@
                   <th>Fechado</th>
                   <th class="numero">Esperado</th>
                   <th class="numero">Contado</th>
-                  <th class="numero">Diferenca</th>
+                  <th class="numero">Diferença</th>
                 </tr>
               </thead>
               <tbody>
@@ -123,7 +123,7 @@
           </div>
 
           @if (fechados().length === 0) {
-            <p class="vazio">Nenhum caixa fechado no periodo.</p>
+            <p class="vazio">Nenhum caixa fechado no período.</p>
           }
         </div>
       </mat-tab>

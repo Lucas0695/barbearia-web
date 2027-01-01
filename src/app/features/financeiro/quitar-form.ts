@@ -16,6 +16,9 @@ import { FormaPagamento } from '../../core/models/api.models';
 import { QuitarContaRequest } from '../../core/api/conta.service';
 import { paraDataIso } from '../../core/util/data';
 import { mensagemDeErro } from '../../core/util/erro';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 /** Serve para conta do financeiro, mensalidade de pacote e comissao: muda so quem grava. */
 export interface DadosDaBaixa {
@@ -41,6 +44,8 @@ export interface DadosDaBaixa {
   imports: [
     CurrencyPipe, DatePipe, ReactiveFormsModule, MatDialogModule, MatFormFieldModule,
     MatInputModule, MatButtonModule, MatSelectModule, MatDatepickerModule, MatCheckboxModule,
+    MascaraDinheiro,
+    RotuloPipe,
   ],
   template: `
     <h2 mat-dialog-title>{{ dados.titulo }}</h2>
@@ -61,7 +66,7 @@ export interface DadosDaBaixa {
           <mat-form-field appearance="outline">
             <mat-label>Valor pago</mat-label>
             <span matTextPrefix>R$&nbsp;</span>
-            <input matInput type="number" step="0.01" min="0" formControlName="valorPago"
+            <input matInput appDinheiro formControlName="valorPago"
                    [readonly]="dados.valorFixo ?? false" />
             @if (!dados.valorFixo) {
               <mat-hint>Mude para registrar juros, multa ou desconto.</mat-hint>
@@ -80,7 +85,7 @@ export interface DadosDaBaixa {
           <mat-label>Forma de pagamento</mat-label>
           <mat-select formControlName="formaPagamento">
             @for (forma of formas; track forma) {
-              <mat-option [value]="forma">{{ forma }}</mat-option>
+              <mat-option [value]="forma">{{ forma | rotulo }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
@@ -160,7 +165,7 @@ export class QuitarForm {
 
   protected confirmar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -179,7 +184,7 @@ export class QuitarForm {
       next: (resposta) => this.dialog.close(resposta),
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui dar baixa.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui dar baixa.'));
       },
     });
   }

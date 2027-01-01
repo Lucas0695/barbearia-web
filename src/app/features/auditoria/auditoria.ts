@@ -11,6 +11,8 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { environment } from '../../../environments/environment';
 import { ErroApi } from '../../core/models/api.models';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 type EntidadeAuditavel =
   | 'PESSOA' | 'SERVICO' | 'PROFISSIONAL' | 'AGENDAMENTO'
@@ -31,6 +33,12 @@ interface Revisao {
   alteracoes: Record<string, Alteracao>;
 }
 
+const PALAVRAS: Record<string, string> = {
+  preco: 'preço', duracao: 'duração', comissao: 'comissão', servico: 'serviço', descricao: 'descrição',
+  observacoes: 'observações', inicio: 'início', numero: 'número', codigo: 'código', minimo: 'mínimo',
+  usuario: 'usuário', mes: 'mês', situacao: 'situação', periodo: 'período', proximo: 'próximo', medio: 'médio',
+};
+
 /**
  * Trilha de auditoria: quem mexeu num registro, quando, e de que valor para qual.
  *
@@ -42,6 +50,7 @@ interface Revisao {
   imports: [
     ReactiveFormsModule, MatCardModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatButtonModule, MatIconModule, MatProgressBarModule,
+    RotuloPipe,
   ],
   templateUrl: './auditoria.html',
   styleUrl: './auditoria.scss',
@@ -69,7 +78,7 @@ export class Auditoria {
 
   protected buscar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -89,7 +98,7 @@ export class Auditoria {
         this.carregando.set(false);
         this.buscou.set(true);
         const corpo = falha.error as ErroApi | null;
-        this.erro.set(corpo?.mensagem ?? 'Nao consegui carregar o historico.');
+        this.erro.set(corpo?.mensagem ?? 'Não consegui carregar o histórico.');
       },
     });
   }
@@ -100,12 +109,19 @@ export class Auditoria {
   }
 
   /** null vira "(vazio)" para a tabela nao mostrar celula em branco sem explicacao. */
+  /** "precoVenda" vira "Preço venda": o historico guarda o nome do campo do sistema. */
+  protected nomeDoCampo(campo: string): string {
+    const texto = campo.replace(/([A-Z])/g, ' $1').toLowerCase().split(' ')
+      .map((palavra) => PALAVRAS[palavra] ?? palavra).join(' ');
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
   protected formatar(valor: unknown): string {
     if (valor === null || valor === undefined || valor === '') {
       return '(vazio)';
     }
     if (typeof valor === 'boolean') {
-      return valor ? 'sim' : 'nao';
+      return valor ? 'sim' : 'não';
     }
     return String(valor);
   }

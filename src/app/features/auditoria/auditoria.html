@@ -10,20 +10,20 @@
         <mat-label>O que</mat-label>
         <mat-select formControlName="entidade">
           @for (entidade of entidades; track entidade) {
-            <mat-option [value]="entidade">{{ entidade }}</mat-option>
+            <mat-option [value]="entidade">{{ entidade | rotulo }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Numero do registro</mat-label>
+        <mat-label>Número do registro</mat-label>
         <input matInput type="number" min="1" formControlName="id" />
         <mat-hint>O id que aparece na lista da tela correspondente.</mat-hint>
       </mat-form-field>
 
       <button mat-flat-button type="submit" [disabled]="carregando()">
         <mat-icon>search</mat-icon>
-        Ver historico
+        Ver histórico
       </button>
     </form>
 
@@ -40,7 +40,7 @@
         <div class="revisao">
           <div class="cabecalho">
             <span class="operacao" [class]="revisao.operacao.toLowerCase()">
-              {{ revisao.operacao }}
+              {{ revisao.operacao | rotulo }}
             </span>
             <strong>{{ revisao.usuarioNome ?? 'sistema' }}</strong>
             <span class="quando">{{ revisao.dataHora.slice(0, 16).replace('T', ' ') }}</span>
@@ -50,7 +50,7 @@
             <tbody>
               @for (campo of camposDe(revisao); track campo) {
                 <tr>
-                  <td class="campo">{{ campo }}</td>
+                  <td class="campo">{{ nomeDoCampo(campo) }}</td>
                   <td class="de">{{ formatar(revisao.alteracoes[campo].de) }}</td>
                   <td class="seta">&rarr;</td>
                   <td class="para">{{ formatar(revisao.alteracoes[campo].para) }}</td>
@@ -63,7 +63,7 @@
     </div>
 
     @if (buscou() && !carregando() && !erro() && revisoes().length === 0) {
-      <p class="vazio">Nenhuma alteracao registrada para esse registro.</p>
+      <p class="vazio">Nenhuma alteração registrada para esse registro.</p>
     }
   </mat-card-content>
 </mat-card>

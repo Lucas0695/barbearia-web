@@ -10,6 +10,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { ErroApi, Profissional, Usuario } from '../../core/models/api.models';
 import { ProfissionalRequest, ProfissionalService } from '../../core/api/profissional.service';
 import { UsuarioService } from '../../core/api/usuario.service';
+import { Mascara, mascarar } from '../../core/util/mascara';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 /**
  * Cadastro e edicao de profissional.
@@ -21,7 +23,7 @@ import { UsuarioService } from '../../core/api/usuario.service';
   selector: 'app-profissional-form',
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
-    MatButtonModule, MatSelectModule,
+    MatButtonModule, MatSelectModule, Mascara,
   ],
   template: `
     <h2 mat-dialog-title>{{ profissional ? 'Editar profissional' : 'Novo profissional' }}</h2>
@@ -38,7 +40,8 @@ import { UsuarioService } from '../../core/api/usuario.service';
 
         <mat-form-field appearance="outline">
           <mat-label>Telefone</mat-label>
-          <input matInput formControlName="telefone" placeholder="(44) 99999-8888" inputmode="tel" />
+          <input matInput formControlName="telefone" appMascara="telefone" placeholder="(44) 99999-8888" />
+          <mat-error>Informe o DDD e o número completo</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
@@ -49,12 +52,12 @@ import { UsuarioService } from '../../core/api/usuario.service';
               <mat-option [value]="usuario.id">{{ usuario.nome }} ({{ usuario.login }})</mat-option>
             }
           </mat-select>
-          <mat-hint>Opcional. Serve para o barbeiro acessar a propria agenda.</mat-hint>
+          <mat-hint>Opcional. Serve para o barbeiro acessar a própria agenda.</mat-hint>
         </mat-form-field>
 
         <div class="lado-a-lado">
           <mat-form-field appearance="outline">
-            <mat-label>Comissao em servicos</mat-label>
+            <mat-label>Comissão em serviços</mat-label>
             <input matInput type="number" formControlName="comissaoServico" min="0" max="100" step="0.01" />
             <span matTextSuffix>%</span>
             @if (formulario.controls.comissaoServico.invalid) {
@@ -63,7 +66,7 @@ import { UsuarioService } from '../../core/api/usuario.service';
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Comissao em produtos</mat-label>
+            <mat-label>Comissão em produtos</mat-label>
             <input matInput type="number" formControlName="comissaoProduto" min="0" max="100" step="0.01" />
             <span matTextSuffix>%</span>
             @if (formulario.controls.comissaoProduto.invalid) {
@@ -71,7 +74,7 @@ import { UsuarioService } from '../../core/api/usuario.service';
             }
           </mat-form-field>
         </div>
-        <p class="dica">Vale para as proximas vendas. As ja lancadas mantem o percentual da epoca.</p>
+        <p class="dica">Vale para as próximas vendas. As já lançadas mantêm o percentual da época.</p>
 
         @if (erro()) {
           <p class="erro" role="alert">{{ erro() }}</p>
@@ -131,7 +134,7 @@ export class ProfissionalForm {
 
   protected readonly formulario = this.fb.nonNullable.group({
     nome: [this.profissional?.nome ?? '', [Validators.required, Validators.maxLength(150)]],
-    telefone: [this.profissional?.telefone ?? ''],
+    telefone: [mascarar('telefone', this.profissional?.telefone)],
     usuarioId: [this.profissional?.usuarioId ?? null as number | null],
     comissaoServico: [this.profissional?.comissaoServico ?? 0, [Validators.min(0), Validators.max(100)]],
     comissaoProduto: [this.profissional?.comissaoProduto ?? 0, [Validators.min(0), Validators.max(100)]],
@@ -148,7 +151,7 @@ export class ProfissionalForm {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -175,7 +178,7 @@ export class ProfissionalForm {
         this.salvando.set(false);
         // 409 de nome repetido ou de usuario ja vinculado a outro profissional.
         const corpoDoErro = falha.error as ErroApi | null;
-        this.erro.set(corpoDoErro?.mensagem ?? 'Nao consegui salvar.');
+        this.erro.set(corpoDoErro?.mensagem ?? 'Não consegui salvar.');
       },
     });
   }

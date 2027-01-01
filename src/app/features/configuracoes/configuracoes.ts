@@ -15,11 +15,11 @@ import { Taxas } from './taxas';
   template: `
     <mat-card>
       <mat-card-header>
-        <mat-card-title>Configuracoes</mat-card-title>
+        <mat-card-title>Configurações</mat-card-title>
       </mat-card-header>
       <mat-card-content>
         <mat-tab-group>
-          <mat-tab label="Horario de funcionamento">
+          <mat-tab label="Horário de funcionamento">
             <app-funcionamento [profissionais]="profissionais()" />
           </mat-tab>
           <mat-tab label="Folgas e feriados">

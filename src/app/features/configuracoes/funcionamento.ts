@@ -13,7 +13,7 @@ import { ConfiguracaoService, HorarioDoDia } from '../../core/api/configuracao.s
 import { Profissional } from '../../core/models/api.models';
 import { mensagemDeErro } from '../../core/util/erro';
 
-const DIAS = ['Segunda', 'Terca', 'Quarta', 'Quinta', 'Sexta', 'Sabado', 'Domingo'];
+const DIAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 /** Expediente da barbearia e, se for diferente, o de cada profissional. */
 @Component({
@@ -26,7 +26,7 @@ const DIAS = ['Segunda', 'Terca', 'Quarta', 'Quinta', 'Sexta', 'Sabado', 'Doming
     <div class="aba">
       <div class="barra">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" floatLabel="always">
-          <mat-label>Horario de quem</mat-label>
+          <mat-label>Horário de quem</mat-label>
           <mat-select placeholder="Barbearia" [value]="profissionalId()" (selectionChange)="trocar($event.value)">
             <mat-option [value]="null">Barbearia</mat-option>
             @for (p of profissionais(); track p.id) {
@@ -39,10 +39,10 @@ const DIAS = ['Segunda', 'Terca', 'Quarta', 'Quinta', 'Sexta', 'Sabado', 'Doming
       @if (!definido()) {
         <p class="aviso-do-formulario">
           @if (profissionalId() === null) {
-            Nenhum horario definido: hoje a agenda aceita marcar a qualquer hora. O que esta abaixo
-            e so uma sugestao, e passa a valer quando voce salvar.
+            Nenhum horário definido: hoje a agenda aceita marcar a qualquer hora. O que está abaixo
+            é só uma sugestão, e passa a valer quando você salvar.
           } @else {
-            Esse profissional segue o horario da barbearia. Mude e salve abaixo so se o dele for diferente.
+            Esse profissional segue o horário da barbearia. Mude e salve abaixo só se o dele for diferente.
           }
         </p>
       }
@@ -66,7 +66,7 @@ const DIAS = ['Segunda', 'Terca', 'Quarta', 'Quinta', 'Sexta', 'Sabado', 'Doming
                   <input matInput type="time" formControlName="intervaloInicio" />
                 </mat-form-field>
                 <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                  <mat-label>ate</mat-label>
+                  <mat-label>até</mat-label>
                   <input matInput type="time" formControlName="intervaloFim" />
                 </mat-form-field>
               } @else {
@@ -86,10 +86,10 @@ const DIAS = ['Segunda', 'Terca', 'Quarta', 'Quinta', 'Sexta', 'Sabado', 'Doming
           <span class="espaco"></span>
           @if (definido()) {
             <button mat-button (click)="remover()" [disabled]="salvando()">
-              {{ profissionalId() === null ? 'Deixar a agenda sem limite de horario' : 'Voltar a seguir a barbearia' }}
+              {{ profissionalId() === null ? 'Deixar a agenda sem limite de horário' : 'Voltar a seguir a barbearia' }}
             </button>
           }
-          <button mat-flat-button (click)="salvar()" [disabled]="salvando()">Salvar horario</button>
+          <button mat-flat-button (click)="salvar()" [disabled]="salvando()">Salvar horário</button>
         </div>
       }
     </div>
@@ -164,7 +164,7 @@ export class Funcionamento {
           this.mostrar(dias);
         }
       },
-      error: (falha: HttpErrorResponse) => this.erro.set(mensagemDeErro(falha, 'Nao consegui carregar.')),
+      error: (falha: HttpErrorResponse) => this.erro.set(mensagemDeErro(falha, 'Não consegui carregar.')),
     });
   }
 
@@ -199,7 +199,7 @@ export class Funcionamento {
       next: (salvos) => {
         this.salvando.set(false);
         this.mostrar(salvos);
-        this.aviso.open('Horario salvo', 'Fechar', { duration: 3000 });
+        this.aviso.open('Horário salvo', 'Fechar', { duration: 3000 });
       },
       error: (falha: HttpErrorResponse) => this.falhou(falha),
     });
@@ -218,6 +218,6 @@ export class Funcionamento {
 
   private falhou(falha: HttpErrorResponse): void {
     this.salvando.set(false);
-    this.erro.set(mensagemDeErro(falha, 'Nao consegui salvar o horario.'));
+    this.erro.set(mensagemDeErro(falha, 'Não consegui salvar o horário.'));
   }
 }

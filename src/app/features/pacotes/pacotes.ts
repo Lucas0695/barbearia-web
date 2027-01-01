@@ -131,7 +131,7 @@ export class Pacotes {
     const chamada = plano.ativo ? this.service.inativarPlano(plano.id) : this.service.reativarPlano(plano.id);
     chamada.subscribe({
       next: () => {
-        this.avisar(plano.nome + (plano.ativo ? ' nao esta mais a venda' : ' voltou a venda'));
+        this.avisar(plano.nome + (plano.ativo ? ' não está mais à venda' : ' voltou à venda'));
         this.carregarPlanos();
       },
     });

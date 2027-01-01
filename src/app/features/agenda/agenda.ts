@@ -193,7 +193,7 @@ export class Agenda {
       .afterClosed()
       .subscribe((salvo?: Agendamento) => {
         if (salvo) {
-          this.aviso.open(agendamento ? 'Horario reagendado' : 'Horario marcado', 'Fechar', { duration: 3000 });
+          this.aviso.open(agendamento ? 'Horário reagendado' : 'Horário marcado', 'Fechar', { duration: 3000 });
           // Reagendar pode jogar o horario para outro dia; volta para o dia do salvo.
           this.dia.set(new Date(salvo.inicio));
           this.carregar();
@@ -213,7 +213,7 @@ export class Agenda {
       .afterClosed()
       .subscribe((venda?: unknown) => {
         if (venda) {
-          this.aviso.open('Venda lancada e horario concluido', 'Fechar', { duration: 4000 });
+          this.aviso.open('Venda lançada e horário concluído', 'Fechar', { duration: 4000 });
           this.carregar();
         }
       });
@@ -228,7 +228,7 @@ export class Agenda {
       // Ex: reativar um cancelado cujo horario ja foi dado para outro.
       error: (falha: HttpErrorResponse) => {
         if (falha.status === 400 || falha.status === 409) {
-          this.aviso.open(mensagemDeErro(falha, 'Nao consegui mudar a situacao.'), 'Fechar', { duration: 8000 });
+          this.aviso.open(mensagemDeErro(falha, 'Não consegui mudar a situação.'), 'Fechar', { duration: 8000 });
         }
       },
     });
@@ -238,7 +238,7 @@ export class Agenda {
   protected cancelar(agendamento: Agendamento): void {
     this.service.cancelar(agendamento.id).subscribe({
       next: () => {
-        this.aviso.open('Horario de ' + agendamento.clienteNome + ' cancelado', 'Fechar', { duration: 3000 });
+        this.aviso.open('Horário de ' + agendamento.clienteNome + ' cancelado', 'Fechar', { duration: 3000 });
         this.carregar();
       },
     });

@@ -26,6 +26,7 @@ import { RelatorioAgendaAba } from './relatorio-agenda';
 import { RelatorioClientesAba } from './relatorio-clientes';
 import { RelatorioComissoesAba } from './relatorio-comissoes';
 import { RelatorioFinanceiroAba } from './relatorio-financeiro';
+import { RotuloPipe, rotulo } from '../../core/util/rotulo';
 
 /** Vazia = tudo saiu do pacote mensal. */
 function formasDaLinha(linha: LinhaDaVenda): string {
@@ -51,6 +52,7 @@ function formasDaLinha(linha: LinhaDaVenda): string {
     MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     MatDatepickerModule, MatProgressBarModule, MatSlideToggleModule, MatTooltipModule,
     RelatorioComissoesAba, RelatorioFinanceiroAba, RelatorioClientesAba, RelatorioAgendaAba,
+    RotuloPipe,
   ],
   templateUrl: './relatorios.html',
   styleUrl: './relatorios.scss',
@@ -187,8 +189,8 @@ export class Relatorios {
 
     baixarCsv(`produtos-${paraDataIso(new Date())}.csv`, [
       {
-        cabecalho: ['Produto', 'Codigo de barras', 'Custo', 'Venda', 'Margem', 'Margem %',
-                    'Estoque', 'Estoque minimo', 'Valor ao custo', 'Valor a venda', 'Situacao'],
+        cabecalho: ['Produto', 'Código de barras', 'Custo', 'Venda', 'Margem', 'Margem %',
+                    'Estoque', 'Estoque mínimo', 'Valor ao custo', 'Valor à venda', 'Situação'],
         linhas: relatorio.linhas.map((l) => [
           l.nome, l.codigoBarras ?? '', numeroParaCsv(l.precoCusto), numeroParaCsv(l.precoVenda),
           numeroParaCsv(l.margem), numeroParaCsv(l.margemPercentual), l.estoque, l.estoqueMinimo,
@@ -199,7 +201,7 @@ export class Relatorios {
       {
         titulo: 'Totais',
         cabecalho: ['Produtos', 'Ativos', 'Inativos', 'Estoque baixo', 'Sem estoque',
-                    'Unidades', 'Valor ao custo', 'Valor a venda', 'Lucro potencial'],
+                    'Unidades', 'Valor ao custo', 'Valor à venda', 'Lucro potencial'],
         linhas: [[
           relatorio.totais.produtos, relatorio.totais.ativos, relatorio.totais.inativos,
           relatorio.totais.comEstoqueBaixo, relatorio.totais.semEstoque,
@@ -220,7 +222,7 @@ export class Relatorios {
 
     baixarCsv(`vendas-${r.de}-a-${r.ate}.csv`, [
       {
-        titulo: `Movimentacao de vendas - ${dataParaCsv(r.de)} a ${dataParaCsv(r.ate)}`
+        titulo: `Movimentação de vendas - ${dataParaCsv(r.de)} a ${dataParaCsv(r.ate)}`
           + (r.profissionalNome ? ` - ${r.profissionalNome}` : ''),
         cabecalho: ['Venda', 'Data', 'Cliente', 'Profissional', 'Pagamento', 'Itens',
                     'Subtotal', 'Desconto', 'Total', 'Custo', 'Lucro'],
@@ -233,7 +235,7 @@ export class Relatorios {
       },
       {
         titulo: 'Totais',
-        cabecalho: ['Vendas', 'Total', 'Desconto', 'Custo', 'Taxa da maquininha', 'Lucro', 'Ticket medio',
+        cabecalho: ['Vendas', 'Total', 'Desconto', 'Custo', 'Taxa da maquininha', 'Lucro', 'Ticket médio',
                     'Usos de pacote', 'Margem %', 'Canceladas', 'Valor cancelado'],
         linhas: [[
           r.totais.vendas, numeroParaCsv(r.totais.total), numeroParaCsv(r.totais.desconto),
@@ -247,12 +249,12 @@ export class Relatorios {
         titulo: 'Por forma de pagamento',
         cabecalho: ['Forma', 'Vendas', 'Total', '% do faturamento'],
         linhas: r.porFormaPagamento.map((q) => [
-          q.formaPagamento, q.quantidade, numeroParaCsv(q.total), numeroParaCsv(q.percentual, 1),
+          rotulo(q.formaPagamento), q.quantidade, numeroParaCsv(q.total), numeroParaCsv(q.percentual, 1),
         ]),
       },
       {
         titulo: 'Por profissional',
-        cabecalho: ['Profissional', 'Vendas', 'Total', 'Lucro', 'Ticket medio'],
+        cabecalho: ['Profissional', 'Vendas', 'Total', 'Lucro', 'Ticket médio'],
         linhas: r.porProfissional.map((q) => [
           q.nome, q.quantidade, numeroParaCsv(q.total), numeroParaCsv(q.lucro),
           numeroParaCsv(q.ticketMedio),
@@ -265,7 +267,7 @@ export class Relatorios {
       },
       {
         titulo: 'Itens mais vendidos',
-        cabecalho: ['Tipo', 'Descricao', 'Quantidade', 'Total'],
+        cabecalho: ['Tipo', 'Descrição', 'Quantidade', 'Total'],
         linhas: r.itensMaisVendidos.map((i) => [
           i.tipo, i.descricao, i.quantidade, numeroParaCsv(i.total),
         ]),

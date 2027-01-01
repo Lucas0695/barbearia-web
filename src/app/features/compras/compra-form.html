@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>Lancar compra</h2>
+<h2 mat-dialog-title>Lançar compra</h2>
 
 <mat-dialog-content>
   @if (semFornecedor()) {
@@ -46,11 +46,11 @@
         <mat-label>Forma de pagamento</mat-label>
         <mat-select formControlName="formaPagamento">
           @for (forma of formas; track forma) {
-            <mat-option [value]="forma">{{ forma }}</mat-option>
+            <mat-option [value]="forma">{{ forma | rotulo }}</mat-option>
           }
         </mat-select>
         @if (!formulario.controls.aPrazo.value) {
-          <mat-hint>A compra ja entra como paga no financeiro</mat-hint>
+          <mat-hint>A compra já entra como paga no financeiro</mat-hint>
         }
       </mat-form-field>
     </div>
@@ -107,8 +107,8 @@
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="medio">
-            <mat-label>Custo unitario</mat-label>
-            <input matInput type="number" formControlName="custoUnitario" min="0" step="0.01" />
+            <mat-label>Custo unitário</mat-label>
+            <input matInput appDinheiro formControlName="custoUnitario" />
             <span matTextPrefix>R$&nbsp;</span>
           </mat-form-field>
 
@@ -130,20 +130,20 @@
     <div class="linha">
       <mat-form-field appearance="outline">
         <mat-label>Frete</mat-label>
-        <input matInput type="number" formControlName="frete" min="0" step="0.01" />
+        <input matInput appDinheiro formControlName="frete" />
         <span matTextPrefix>R$&nbsp;</span>
         <mat-hint>Rateado no custo dos itens</mat-hint>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Desconto</mat-label>
-        <input matInput type="number" formControlName="desconto" min="0" step="0.01" />
+        <input matInput appDinheiro formControlName="desconto" />
         <span matTextPrefix>R$&nbsp;</span>
       </mat-form-field>
     </div>
 
     <mat-form-field appearance="outline">
-      <mat-label>Observacoes</mat-label>
+      <mat-label>Observações</mat-label>
       <textarea matInput formControlName="observacoes" rows="2"></textarea>
     </mat-form-field>
 
@@ -155,17 +155,17 @@
     </div>
 
     <p class="nota">
-      Ao salvar, a mercadoria entra no estoque, o custo medio de cada produto e recalculado
+      Ao salvar, a mercadoria entra no estoque, o custo médio de cada produto é recalculado
       com o frete rateado, e
       @if (formulario.controls.aPrazo.value) {
-        as parcelas entram em aberto no financeiro, para voce dar baixa quando pagar.
+        as parcelas entram em aberto no financeiro, para você dar baixa quando pagar.
       } @else {
-        a conta a pagar e lancada ja quitada na data da compra.
+        a conta a pagar é lançada já quitada na data da compra.
       }
     </p>
 
     @if (erroDaApi(); as erro) {
-      <p class="erro">{{ erro }}</p>
+      <p class="erro" role="alert">{{ erro }}</p>
     }
   </form>
 </mat-dialog-content>
@@ -173,6 +173,6 @@
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close [disabled]="salvando()">Cancelar</button>
   <button mat-flat-button (click)="salvar()" [disabled]="salvando() || semFornecedor()">
-    Lancar compra
+    Lançar compra
   </button>
 </mat-dialog-actions>

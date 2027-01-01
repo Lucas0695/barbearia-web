@@ -42,14 +42,14 @@ function mes(deslocamento: number): { de: Date; ate: Date } {
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="campo-de-data" subscriptSizing="dynamic">
-      <mat-label>Ate</mat-label>
+      <mat-label>Até</mat-label>
       <input matInput [matDatepicker]="seletorAte" [value]="ate()" (dateChange)="escolher(de(), $event.value)" />
       <mat-datepicker-toggle matIconSuffix [for]="seletorAte" />
       <mat-datepicker #seletorAte />
     </mat-form-field>
 
-    <button mat-button (click)="irPara(0)">Este mes</button>
-    <button mat-button (click)="irPara(-1)">Mes passado</button>
+    <button mat-button (click)="irPara(0)">Este mês</button>
+    <button mat-button (click)="irPara(-1)">Mês passado</button>
   `,
   styles: `
     :host {

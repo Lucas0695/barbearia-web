@@ -4,11 +4,11 @@ import { MatPaginatorIntl } from '@angular/material/paginator';
 export function paginadorEmPortugues(): MatPaginatorIntl {
   const intl = new MatPaginatorIntl();
 
-  intl.itemsPerPageLabel = 'Itens por pagina:';
-  intl.nextPageLabel = 'Proxima pagina';
-  intl.previousPageLabel = 'Pagina anterior';
-  intl.firstPageLabel = 'Primeira pagina';
-  intl.lastPageLabel = 'Ultima pagina';
+  intl.itemsPerPageLabel = 'Itens por página:';
+  intl.nextPageLabel = 'Próxima página';
+  intl.previousPageLabel = 'Página anterior';
+  intl.firstPageLabel = 'Primeira página';
+  intl.lastPageLabel = 'Última página';
 
   intl.getRangeLabel = (pagina: number, tamanho: number, total: number) => {
     if (total === 0) {

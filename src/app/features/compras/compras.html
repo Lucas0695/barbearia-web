@@ -1,23 +1,23 @@
 <mat-card>
   <mat-card-header>
     <mat-card-title>Compras</mat-card-title>
-    <mat-card-subtitle>Entrada de mercadoria, custo medio e conta a pagar</mat-card-subtitle>
+    <mat-card-subtitle>Entrada de mercadoria, custo médio e conta a pagar</mat-card-subtitle>
   </mat-card-header>
 
   <mat-card-content>
     <div class="barra">
       <div class="navegacao-do-mes">
-        <button mat-icon-button (click)="mudarMes(-1)" matTooltip="Mes anterior">
+        <button mat-icon-button (click)="mudarMes(-1)" matTooltip="Mês anterior">
           <mat-icon>chevron_left</mat-icon>
         </button>
         <strong>{{ mes() | date: 'MMM/y' }}</strong>
-        <button mat-icon-button (click)="mudarMes(1)" matTooltip="Proximo mes">
+        <button mat-icon-button (click)="mudarMes(1)" matTooltip="Próximo mês">
           <mat-icon>chevron_right</mat-icon>
         </button>
       </div>
 
       <div class="resumo">
-        <small>Comprado no mes</small>
+        <small>Comprado no mês</small>
         <strong>{{ totalDoMes() | currency: 'BRL' }}</strong>
       </div>
 
@@ -26,7 +26,7 @@
       @if (podeEditar) {
         <button mat-flat-button (click)="abrirFormulario()">
           <mat-icon>add_shopping_cart</mat-icon>
-          Lancar compra
+          Lançar compra
         </button>
       }
     </div>
@@ -50,7 +50,7 @@
                 @if (compra.numeroDocumento) {
                   Nota {{ compra.numeroDocumento }} &middot;
                 }
-                {{ compra.formaPagamento }}
+                {{ compra.formaPagamento | rotulo }}
                 @if (compra.primeiroVencimento) {
                   &middot; a prazo, {{ compra.parcelas }}x a partir de {{ compra.primeiroVencimento | date: 'dd/MM/yyyy' }}
                 }
@@ -72,7 +72,7 @@
             </button>
 
             @if (podeEditar && compra.status === 'FINALIZADA') {
-              <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Acoes da compra"
+              <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Ações da compra"
                       (click)="$event.stopPropagation()">
                 <mat-icon>more_vert</mat-icon>
               </button>
@@ -127,7 +127,7 @@
               }
 
               <p class="nota">
-                O "custo com rateio" e o que entrou no custo medio do produto: o preco da
+                O "custo com rateio" é o que entrou no custo médio do produto: o preço da
                 nota mais a parte do frete e do desconto que cabe a este item.
               </p>
             </div>
@@ -137,7 +137,7 @@
     </div>
 
     @if (!carregando() && compras().length === 0) {
-      <p class="vazio">Nenhuma compra lancada nesse mes.</p>
+      <p class="vazio">Nenhuma compra lançada nesse mês.</p>
     } @else if (!carregando()) {
       <p class="total">
         {{ quantidadeValida() }} compra(s) &middot;

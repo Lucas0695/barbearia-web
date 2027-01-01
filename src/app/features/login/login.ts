@@ -12,6 +12,7 @@ import { switchMap } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { ErroApi } from '../../core/models/api.models';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 @Component({
   selector: 'app-login',
@@ -39,7 +40,7 @@ export class Login {
 
   protected entrar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -58,7 +59,7 @@ export class Login {
         error: (falha: HttpErrorResponse) => {
           this.carregando.set(false);
           const corpo = falha.error as ErroApi | null;
-          this.erro.set(corpo?.mensagem ?? 'Nao consegui entrar. Confira o login e a senha.');
+          this.erro.set(corpo?.mensagem ?? 'Não consegui entrar. Confira o login e a senha.');
         },
       });
   }

@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -8,6 +9,8 @@ import { MatInputModule } from '@angular/material/input';
 
 import { ErroApi, Produto } from '../../core/models/api.models';
 import { ProdutoRequest, ProdutoService } from '../../core/api/produto.service';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
 
 /**
  * Cadastro e edicao de produto.
@@ -19,6 +22,7 @@ import { ProdutoRequest, ProdutoService } from '../../core/api/produto.service';
   selector: 'app-produto-form',
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule,
+    MascaraDinheiro, CurrencyPipe,
   ],
   template: `
     <h2 mat-dialog-title>{{ produto ? 'Editar produto' : 'Novo produto' }}</h2>
@@ -34,35 +38,35 @@ import { ProdutoRequest, ProdutoService } from '../../core/api/produto.service';
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Descricao</mat-label>
+          <mat-label>Descrição</mat-label>
           <input matInput formControlName="descricao" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Codigo de barras</mat-label>
+          <mat-label>Código de barras</mat-label>
           <input matInput formControlName="codigoBarras" inputmode="numeric" />
-          <mat-hint>Opcional. A busca tambem procura por ele.</mat-hint>
+          <mat-hint>Opcional. A busca também procura por ele.</mat-hint>
         </mat-form-field>
 
         <div class="lado-a-lado">
           <mat-form-field appearance="outline">
-            <mat-label>Preco de venda</mat-label>
+            <mat-label>Preço de venda</mat-label>
             <span matTextPrefix>R$&nbsp;</span>
-            <input matInput type="number" step="0.01" min="0" formControlName="precoVenda" />
+            <input matInput appDinheiro formControlName="precoVenda" />
             @if (formulario.controls.precoVenda.touched && formulario.controls.precoVenda.invalid) {
-              <mat-error>Informe um preco valido</mat-error>
+              <mat-error>Informe um preço válido</mat-error>
             }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Estoque minimo</mat-label>
+            <mat-label>Estoque mínimo</mat-label>
             <input matInput type="number" min="0" formControlName="estoqueMinimo" />
           </mat-form-field>
         </div>
 
         @if (!produto) {
           <p class="dica">
-            Ja tem esse produto em maos? Preencha abaixo e o sistema lanca a primeira
+            Já tem esse produto em mãos? Preencha abaixo e o sistema lança a primeira
             entrada de mercadoria.
           </p>
 
@@ -73,15 +77,15 @@ import { ProdutoRequest, ProdutoService } from '../../core/api/produto.service';
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Custo unitario</mat-label>
+              <mat-label>Custo unitário</mat-label>
               <span matTextPrefix>R$&nbsp;</span>
-              <input matInput type="number" step="0.01" min="0" formControlName="custoInicial" />
+              <input matInput appDinheiro formControlName="custoInicial" />
             </mat-form-field>
           </div>
         } @else {
           <p class="dica">
-            Estoque ({{ produto.estoque }}) e custo medio
-            ({{ produto.precoCusto }}) so mudam por movimentacao de estoque.
+            Estoque ({{ produto.estoque }}) e custo médio
+            ({{ produto.precoCusto | currency: 'BRL' }}) só mudam por movimentação de estoque.
           </p>
         }
 
@@ -149,7 +153,7 @@ export class ProdutoForm {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -181,7 +185,7 @@ export class ProdutoForm {
         this.salvando.set(false);
         // 409 de nome ou codigo de barras repetido na mesma empresa.
         const corpoDoErro = falha.error as ErroApi | null;
-        this.erro.set(corpoDoErro?.mensagem ?? 'Nao consegui salvar.');
+        this.erro.set(corpoDoErro?.mensagem ?? 'Não consegui salvar.');
       },
     });
   }

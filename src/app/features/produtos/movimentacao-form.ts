@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -10,6 +11,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 
 import { ErroApi, Produto } from '../../core/models/api.models';
 import { MovimentacaoRequest, ProdutoService, TipoMovimentacao } from '../../core/api/produto.service';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
 
 /**
  * Lancamento manual de estoque.
@@ -23,6 +26,7 @@ import { MovimentacaoRequest, ProdutoService, TipoMovimentacao } from '../../cor
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatButtonToggleModule,
+    MascaraDinheiro, CurrencyPipe,
   ],
   template: `
     <h2 mat-dialog-title>Estoque de {{ produto.nome }}</h2>
@@ -30,11 +34,11 @@ import { MovimentacaoRequest, ProdutoService, TipoMovimentacao } from '../../cor
     <mat-dialog-content>
       <p class="saldo">
         Saldo atual: <strong>{{ produto.estoque }}</strong>
-        &nbsp;|&nbsp; custo medio: <strong>R$ {{ produto.precoCusto }}</strong>
+        &nbsp;|&nbsp; custo médio: <strong>{{ produto.precoCusto | currency: 'BRL' }}</strong>
       </p>
 
       <form [formGroup]="formulario" class="campos">
-        <mat-button-toggle-group formControlName="tipo" aria-label="Tipo de movimentacao">
+        <mat-button-toggle-group formControlName="tipo" aria-label="Tipo de movimentação">
           <mat-button-toggle value="ENTRADA">Entrada</mat-button-toggle>
           <mat-button-toggle value="PERDA">Perda</mat-button-toggle>
           <mat-button-toggle value="AJUSTE">Ajuste</mat-button-toggle>
@@ -42,9 +46,9 @@ import { MovimentacaoRequest, ProdutoService, TipoMovimentacao } from '../../cor
 
         @if (tipo() === 'AJUSTE') {
           <mat-form-field appearance="outline">
-            <mat-label>Quanto voce contou na prateleira</mat-label>
+            <mat-label>Quanto você contou na prateleira</mat-label>
             <input matInput type="number" min="0" formControlName="estoqueContado" />
-            <mat-hint>O sistema lanca sozinho a diferenca para o saldo atual.</mat-hint>
+            <mat-hint>O sistema lança sozinho a diferença para o saldo atual.</mat-hint>
           </mat-form-field>
         } @else {
           <mat-form-field appearance="outline">
@@ -55,15 +59,15 @@ import { MovimentacaoRequest, ProdutoService, TipoMovimentacao } from '../../cor
 
         @if (tipo() === 'ENTRADA') {
           <mat-form-field appearance="outline">
-            <mat-label>Custo unitario pago</mat-label>
+            <mat-label>Custo unitário pago</mat-label>
             <span matTextPrefix>R$&nbsp;</span>
-            <input matInput type="number" step="0.01" min="0" formControlName="custoUnitario" />
-            <mat-hint>Recalcula o custo medio do produto.</mat-hint>
+            <input matInput appDinheiro formControlName="custoUnitario" />
+            <mat-hint>Recalcula o custo médio do produto.</mat-hint>
           </mat-form-field>
         }
 
         <mat-form-field appearance="outline">
-          <mat-label>Observacoes</mat-label>
+          <mat-label>Observações</mat-label>
           <input matInput formControlName="observacoes" [placeholder]="exemploDeObservacao()" />
         </mat-form-field>
 
@@ -75,7 +79,7 @@ import { MovimentacaoRequest, ProdutoService, TipoMovimentacao } from '../../cor
 
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close [disabled]="salvando()">Cancelar</button>
-      <button mat-flat-button (click)="lancar()" [disabled]="salvando()">Lancar</button>
+      <button mat-flat-button (click)="lancar()" [disabled]="salvando()">Lançar</button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -129,13 +133,13 @@ export class MovimentacaoForm {
     switch (this.tipo()) {
       case 'ENTRADA': return 'NF 123 - fornecedor X';
       case 'PERDA': return 'Frasco quebrou na prateleira';
-      default: return 'Contagem do mes';
+      default: return 'Contagem do mês';
     }
   });
 
   protected lancar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -164,7 +168,7 @@ export class MovimentacaoForm {
         this.salvando.set(false);
         // Ex: ajuste sem diferenca, ou entrada sem quantidade.
         const corpoDoErro = falha.error as ErroApi | null;
-        this.erro.set(corpoDoErro?.mensagem ?? 'Nao consegui lancar a movimentacao.');
+        this.erro.set(corpoDoErro?.mensagem ?? 'Não consegui lançar a movimentação.');
       },
     });
   }

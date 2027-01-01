@@ -63,7 +63,7 @@ export class Usuarios {
       .afterClosed()
       .subscribe((criado?: Usuario) => {
         if (criado) {
-          this.aviso.open('Usuario criado. Agora libere as telas dele.', 'Fechar', { duration: 5000 });
+          this.aviso.open('Usuário criado. Agora libere as telas dele.', 'Fechar', { duration: 5000 });
           this.carregar();
           // Emenda direto nas permissoes: um usuario sem tela nenhuma nao ve nada,
           // e esquecer esse passo e o erro mais facil de cometer aqui.
@@ -77,7 +77,7 @@ export class Usuarios {
       .afterClosed()
       .subscribe((salvou?: boolean) => {
         if (salvou) {
-          this.aviso.open('Permissoes de ' + usuario.nome + ' atualizadas', 'Fechar', { duration: 3000 });
+          this.aviso.open('Permissões de ' + usuario.nome + ' atualizadas', 'Fechar', { duration: 3000 });
         }
       });
   }

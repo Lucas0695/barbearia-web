@@ -1,4 +1,4 @@
-<h2 mat-dialog-title>{{ agendamento ? 'Reagendar' : 'Novo horario' }}</h2>
+<h2 mat-dialog-title>{{ agendamento ? 'Reagendar' : 'Novo horário' }}</h2>
 
 <mat-dialog-content>
   <form [formGroup]="formulario" class="campos">
@@ -27,7 +27,7 @@
     </mat-form-field>
 
     <mat-form-field appearance="outline">
-      <mat-label>Servico</mat-label>
+      <mat-label>Serviço</mat-label>
       <mat-select formControlName="servicoId">
         @for (servico of servicos(); track servico.id) {
           <mat-option [value]="servico.id">
@@ -36,7 +36,7 @@
         }
       </mat-select>
       @if (formulario.controls.servicoId.touched && formulario.controls.servicoId.invalid) {
-        <mat-error>Escolha o servico</mat-error>
+        <mat-error>Escolha o serviço</mat-error>
       }
     </mat-form-field>
 
@@ -57,12 +57,12 @@
     @if (previsaoDeTermino(); as previsao) {
       <p class="previsao">
         Termina por volta das <strong>{{ previsao.fim }}</strong>
-        ({{ previsao.duracao }} min de servico).
+        ({{ previsao.duracao }} min de serviço).
       </p>
     }
 
     <mat-form-field appearance="outline">
-      <mat-label>Observacoes</mat-label>
+      <mat-label>Observações</mat-label>
       <input matInput formControlName="observacoes" />
     </mat-form-field>
 
@@ -71,7 +71,7 @@
     }
     @if (oferecerEncaixe()) {
       <mat-checkbox formControlName="encaixe">
-        E um encaixe: aceitar fora do expediente ou em folga
+        É um encaixe: aceitar fora do expediente ou em folga
       </mat-checkbox>
     }
   </form>

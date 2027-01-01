@@ -46,10 +46,10 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
           <article class="cartao indicador">
             <span class="rotulo">Clientes novos</span>
             <strong class="valor">{{ r.totais.clientesNovos }}</strong>
-            <span class="detalhe">cadastrados no periodo</span>
+            <span class="detalhe">cadastrados no período</span>
           </article>
           <article class="cartao indicador">
-            <span class="rotulo">Gasto medio</span>
+            <span class="rotulo">Gasto médio</span>
             <strong class="valor">{{ r.totais.mediaPorCliente | currency: 'BRL' }}</strong>
             <span class="detalhe">por cliente, em {{ r.totais.atendimentos }} atendimento(s)</span>
           </article>
@@ -69,9 +69,9 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
                   <th>Cliente</th>
                   <th>Telefone</th>
                   <th class="numero">Atendimentos</th>
-                  <th class="numero">Ticket medio</th>
+                  <th class="numero">Ticket médio</th>
                   <th class="numero">Total</th>
-                  <th>Ultima vez no periodo</th>
+                  <th>Última vez no período</th>
                 </tr>
               </thead>
               <tbody>
@@ -103,7 +103,7 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
             </table>
           </div>
           @if (r.linhas.length === 0) {
-            <p class="vazio">Nenhum cliente cadastrado foi atendido no periodo.</p>
+            <p class="vazio">Nenhum cliente cadastrado foi atendido no período.</p>
           }
         </section>
 
@@ -140,7 +140,7 @@ export class RelatorioClientesAba {
       error: (falha: HttpErrorResponse) => {
         this.relatorio.set(null);
         this.carregando.set(false);
-        this.erro.set((falha.error as ErroApi | null)?.mensagem ?? 'Nao consegui montar o relatorio.');
+        this.erro.set((falha.error as ErroApi | null)?.mensagem ?? 'Não consegui montar o relatório.');
       },
     });
   }
@@ -154,16 +154,16 @@ export class RelatorioClientesAba {
     baixarCsv(`clientes-${r.de}-a-${r.ate}.csv`, [
       {
         titulo: `Clientes atendidos - ${dataParaCsv(r.de)} a ${dataParaCsv(r.ate)}`,
-        cabecalho: ['Cliente', 'Telefone', 'Atendimentos', 'Ticket medio', 'Total', 'Ultima vez', 'Novo'],
+        cabecalho: ['Cliente', 'Telefone', 'Atendimentos', 'Ticket médio', 'Total', 'Última vez', 'Novo'],
         linhas: r.linhas.map((l) => [
           l.nome, l.telefone ? formatarTelefone(l.telefone) : '', l.atendimentos,
           numeroParaCsv(l.ticketMedio), numeroParaCsv(l.total), dataHoraParaCsv(l.ultimaVisita),
-          l.novo ? 'Sim' : 'Nao',
+          l.novo ? 'Sim' : 'Não',
         ]),
       },
       {
         titulo: 'Totais',
-        cabecalho: ['Ativos no cadastro', 'Novos', 'Atendidos', 'Atendimentos', 'Total', 'Gasto medio',
+        cabecalho: ['Ativos no cadastro', 'Novos', 'Atendidos', 'Atendimentos', 'Total', 'Gasto médio',
                     'Vendas avulsas', 'Valor avulso'],
         linhas: [[
           r.totais.clientesAtivos, r.totais.clientesNovos, r.totais.clientesAtendidos, r.totais.atendimentos,

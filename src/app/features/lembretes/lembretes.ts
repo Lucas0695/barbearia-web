@@ -24,6 +24,7 @@ import {
 } from '../../core/api/lembrete.service';
 import { ErroApi } from '../../core/models/api.models';
 import { formatarTelefone, linkDoWhatsapp } from '../../core/util/telefone';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 /**
  * Regua de lembrete de WhatsApp.
@@ -119,7 +120,7 @@ export class Lembretes {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -148,14 +149,14 @@ export class Lembretes {
         this.config.set(config);
         this.formulario.controls.tokenApi.setValue('');
         this.salvando.set(false);
-        this.aviso.open('Regua salva', 'Fechar', { duration: 3000 });
+        this.aviso.open('Régua salva', 'Fechar', { duration: 3000 });
         this.carregarPendentes();
       },
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
         // Ex: ligar envio real sem as credenciais preenchidas.
         const corpoDoErro = falha.error as ErroApi | null;
-        this.erro.set(corpoDoErro?.mensagem ?? 'Nao consegui salvar.');
+        this.erro.set(corpoDoErro?.mensagem ?? 'Não consegui salvar.');
       },
     });
   }
@@ -197,7 +198,7 @@ export class Lembretes {
       next: (lembrete) => {
         this.aviso.open(
           lembrete.status === 'SIMULADO'
-            ? 'Simulado para ' + pendente.nome + ' (modo simulacao ligado)'
+            ? 'Simulado para ' + pendente.nome + ' (modo simulação ligado)'
             : 'Enviado para ' + pendente.nome,
           'Fechar', { duration: 4000 });
         this.carregar();

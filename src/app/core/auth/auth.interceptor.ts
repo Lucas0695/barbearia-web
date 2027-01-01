@@ -28,14 +28,14 @@ export const authInterceptor: HttpInterceptorFn = (requisicao, proximo) => {
       const ehLogin = requisicao.url.includes('/auth/');
 
       if (erro.status === 401 && !ehLogin) {
-        aviso.open(mensagemDe(erro, 'Sua sessao expirou. Entre de novo.'), 'Fechar', { duration: 6000 });
+        aviso.open(mensagemDe(erro, 'Sua sessão expirou. Entre de novo.'), 'Fechar', { duration: 6000 });
         auth.sair();
 
       } else if (erro.status === 403) {
-        aviso.open(mensagemDe(erro, 'Voce nao tem acesso a essa funcao.'), 'Fechar', { duration: 6000 });
+        aviso.open(mensagemDe(erro, 'Você não tem acesso a essa função.'), 'Fechar', { duration: 6000 });
 
       } else if (erro.status === 0) {
-        aviso.open('Nao consegui falar com o servidor. Ele esta no ar?', 'Fechar', { duration: 8000 });
+        aviso.open('Não consegui falar com o servidor. Ele está no ar?', 'Fechar', { duration: 8000 });
 
       } else if (erro.status >= 500) {
         aviso.open('Erro no servidor. Tente de novo em instantes.', 'Fechar', { duration: 8000 });

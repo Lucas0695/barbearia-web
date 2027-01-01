@@ -30,7 +30,7 @@ interface ItemDeMenu {
 const MENU: ItemDeMenu[] = [
   { rota: '/clientes', titulo: 'Clientes', icone: 'people', tela: 'CLIENTES', pronta: true },
   { rota: '/fornecedores', titulo: 'Fornecedores', icone: 'local_shipping', tela: 'FORNECEDORES', pronta: true },
-  { rota: '/servicos', titulo: 'Servicos', icone: 'content_cut', tela: 'SERVICOS', pronta: true },
+  { rota: '/servicos', titulo: 'Serviços', icone: 'content_cut', tela: 'SERVICOS', pronta: true },
   { rota: '/profissionais', titulo: 'Profissionais', icone: 'badge', tela: 'PROFISSIONAIS', pronta: true },
   { rota: '/produtos', titulo: 'Produtos', icone: 'inventory_2', tela: 'PRODUTOS', pronta: true },
   { rota: '/agenda', titulo: 'Agenda', icone: 'event', tela: 'AGENDA', pronta: true },
@@ -39,9 +39,9 @@ const MENU: ItemDeMenu[] = [
   { rota: '/caixa', titulo: 'Caixa', icone: 'payments', tela: 'CAIXA', pronta: true },
   { rota: '/compras', titulo: 'Compras', icone: 'add_shopping_cart', tela: 'COMPRAS', pronta: true },
   { rota: '/financeiro', titulo: 'Financeiro', icone: 'account_balance_wallet', tela: 'FINANCEIRO', pronta: true },
-  { rota: '/relatorios', titulo: 'Relatorios', icone: 'bar_chart', tela: 'RELATORIOS', pronta: true },
+  { rota: '/relatorios', titulo: 'Relatórios', icone: 'bar_chart', tela: 'RELATORIOS', pronta: true },
   { rota: '/lembretes', titulo: 'Lembretes', icone: 'chat', tela: 'LEMBRETES', pronta: true },
-  { rota: '/configuracoes', titulo: 'Configuracoes', icone: 'settings', tela: 'CONFIGURACOES', pronta: true },
+  { rota: '/configuracoes', titulo: 'Configurações', icone: 'settings', tela: 'CONFIGURACOES', pronta: true },
 ];
 
 /** O que o balcao mais usa, em ordem. Na barra de baixo do celular entram os 3 primeiros liberados. */
@@ -121,7 +121,7 @@ export class Shell {
       .afterClosed()
       .subscribe((novo?: string) => {
         if (novo) {
-          this.aviso.open('Pronto. Da proxima vez, entre com ' + novo, 'Fechar', { duration: 6000 });
+          this.aviso.open('Pronto. Da próxima vez, entre com ' + novo, 'Fechar', { duration: 6000 });
         }
       });
   }

@@ -18,6 +18,7 @@ import { PessoaService } from '../../core/api/pessoa.service';
 import { ProfissionalService } from '../../core/api/profissional.service';
 import { ServicoService } from '../../core/api/servico.service';
 import { paraDataHoraLocal } from '../../core/util/data';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 export interface DadosDoAgendamento {
   agendamento: Agendamento | null;
@@ -138,7 +139,7 @@ export class AgendamentoForm {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -164,7 +165,7 @@ export class AgendamentoForm {
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
         // O 409 de conflito de horario ja vem com "fulano tem atendimento entre X e Y".
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui salvar o horario.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui salvar o horário.'));
         if (falha.status === 409) {
           this.oferecerEncaixe.set(true);
         }

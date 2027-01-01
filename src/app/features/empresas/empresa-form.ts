@@ -8,12 +8,15 @@ import { MatInputModule } from '@angular/material/input';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { ErroApi } from '../../core/models/api.models';
+import { Mascara } from '../../core/util/mascara';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 /** O MASTER cadastrando uma barbearia e o primeiro acesso dela, que e o do dono. */
 @Component({
   selector: 'app-empresa-form',
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule,
+    Mascara,
   ],
   template: `
     <h2 mat-dialog-title>Nova barbearia</h2>
@@ -30,10 +33,8 @@ import { ErroApi } from '../../core/models/api.models';
 
         <mat-form-field appearance="outline">
           <mat-label>CNPJ (opcional)</mat-label>
-          <input matInput formControlName="cnpj" inputmode="numeric" />
-          @if (formulario.controls.cnpj.invalid) {
-            <mat-error>CNPJ muito longo</mat-error>
-          }
+          <input matInput formControlName="cnpj" appMascara="cnpj" />
+          <mat-error>CNPJ tem 14 números</mat-error>
         </mat-form-field>
 
         <h3>Acesso do dono</h3>
@@ -51,7 +52,7 @@ import { ErroApi } from '../../core/models/api.models';
           <input matInput formControlName="login" autocomplete="off"
                  autocapitalize="none" spellcheck="false" />
           @if (formulario.controls.login.touched && formulario.controls.login.invalid) {
-            <mat-error>De 3 a 60 caracteres: letras sem acento, numeros, ponto, hifen, _ ou &#64;</mat-error>
+            <mat-error>De 3 a 60 caracteres: letras sem acento, números, ponto, hífen, _ ou &#64;</mat-error>
           }
         </mat-form-field>
 
@@ -59,7 +60,7 @@ import { ErroApi } from '../../core/models/api.models';
           <mat-label>E-mail (opcional)</mat-label>
           <input matInput type="email" formControlName="email" autocomplete="off" />
           @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
-            <mat-error>Informe um e-mail valido</mat-error>
+            <mat-error>Informe um e-mail válido</mat-error>
           }
         </mat-form-field>
 
@@ -71,7 +72,7 @@ import { ErroApi } from '../../core/models/api.models';
           }
         </mat-form-field>
 
-        <p class="dica">O dono entra como ADMIN, ja com todas as telas liberadas.</p>
+        <p class="dica">O dono entra como ADMIN, já com todas as telas liberadas.</p>
       </form>
     </mat-dialog-content>
 
@@ -125,7 +126,7 @@ export class EmpresaForm {
 
   protected readonly formulario = this.fb.nonNullable.group({
     nomeEmpresa: ['', [Validators.required, Validators.maxLength(150)]],
-    cnpj: ['', [Validators.maxLength(20)]],
+    cnpj: [''],
     nomeAdmin: ['', [Validators.required, Validators.maxLength(150)]],
     login: ['', [
       Validators.required, Validators.minLength(3), Validators.maxLength(60),
@@ -140,7 +141,7 @@ export class EmpresaForm {
       return;
     }
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -158,7 +159,7 @@ export class EmpresaForm {
         this.salvando.set(false);
         // CNPJ invalido, ou login, e-mail ou CNPJ ja em uso.
         const corpo = falha.error as ErroApi | null;
-        this.erro.set(corpo?.mensagem ?? 'Nao consegui cadastrar a barbearia.');
+        this.erro.set(corpo?.mensagem ?? 'Não consegui cadastrar a barbearia.');
       },
     });
   }

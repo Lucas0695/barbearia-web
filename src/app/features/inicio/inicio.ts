@@ -128,7 +128,7 @@ export class Inicio {
         this.carregando.set(false);
       },
       error: () => {
-        this.erro.set('Nao consegui carregar o painel agora.');
+        this.erro.set('Não consegui carregar o painel agora.');
         this.carregando.set(false);
       },
     });
@@ -172,7 +172,7 @@ export class Inicio {
     switch (status) {
       case 'AGENDADO': return 'Agendado';
       case 'CONFIRMADO': return 'Em andamento';
-      case 'CONCLUIDO': return 'Concluido';
+      case 'CONCLUIDO': return 'Concluído';
       case 'CANCELADO': return 'Cancelado';
       case 'FALTOU': return 'Faltou';
       default: return status;

@@ -64,7 +64,7 @@ export class Servicos {
       .afterClosed()
       .subscribe((salvo?: Servico) => {
         if (salvo) {
-          this.aviso.open(servico ? 'Servico atualizado' : 'Servico cadastrado', 'Fechar', { duration: 3000 });
+          this.aviso.open(servico ? 'Serviço atualizado' : 'Serviço cadastrado', 'Fechar', { duration: 3000 });
           this.carregar();
         }
       });

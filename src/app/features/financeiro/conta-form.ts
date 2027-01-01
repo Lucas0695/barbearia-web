@@ -1,3 +1,4 @@
+import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -17,6 +18,8 @@ import { Pessoa, ErroApi } from '../../core/models/api.models';
 import { PessoaService } from '../../core/api/pessoa.service';
 import { Conta, ContaRequest, ContaService, TipoConta } from '../../core/api/conta.service';
 import { paraDataIso } from '../../core/util/data';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
 
 /** Categorias sugeridas. E texto livre - cada barbearia organiza do seu jeito. */
 const CATEGORIAS = [
@@ -31,6 +34,7 @@ const CATEGORIAS = [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatSelectModule, MatDatepickerModule, MatButtonToggleModule,
     MatAutocompleteModule,
+    MascaraDinheiro, CurrencyPipe,
   ],
   templateUrl: './conta-form.html',
   styles: `
@@ -121,7 +125,7 @@ export class ContaForm {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -154,7 +158,7 @@ export class ContaForm {
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
         const corpoDoErro = falha.error as ErroApi | null;
-        this.erro.set(corpoDoErro?.mensagem ?? 'Nao consegui salvar a conta.');
+        this.erro.set(corpoDoErro?.mensagem ?? 'Não consegui salvar a conta.');
       },
     });
   }

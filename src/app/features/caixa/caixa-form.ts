@@ -11,14 +11,16 @@ import { MatInputModule } from '@angular/material/input';
 import { CaixaService } from '../../core/api/caixa.service';
 import { centavos } from '../../core/util/dinheiro';
 import { mensagemDeErro } from '../../core/util/erro';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
 
 export type AcaoDoCaixa = 'ABRIR' | 'SANGRIA' | 'SUPRIMENTO' | 'FECHAR';
 
 const TEXTOS: Record<AcaoDoCaixa, { titulo: string; valor: string; texto: string | null; botao: string }> = {
   ABRIR: { titulo: 'Abrir caixa', valor: 'Troco na gaveta', texto: null, botao: 'Abrir' },
   SANGRIA: { titulo: 'Retirar dinheiro', valor: 'Quanto saiu', texto: 'Motivo', botao: 'Retirar' },
-  SUPRIMENTO: { titulo: 'Reforcar troco', valor: 'Quanto entrou', texto: 'Motivo', botao: 'Reforcar' },
-  FECHAR: { titulo: 'Fechar caixa', valor: 'Quanto tem na gaveta', texto: 'Observacoes', botao: 'Fechar caixa' },
+  SUPRIMENTO: { titulo: 'Reforçar troco', valor: 'Quanto entrou', texto: 'Motivo', botao: 'Reforçar' },
+  FECHAR: { titulo: 'Fechar caixa', valor: 'Quanto tem na gaveta', texto: 'Observações', botao: 'Fechar caixa' },
 };
 
 /** As quatro acoes do caixa sao um valor e um texto: mudam so os rotulos e a chamada. */
@@ -26,6 +28,7 @@ const TEXTOS: Record<AcaoDoCaixa, { titulo: string; valor: string; texto: string
   selector: 'app-caixa-form',
   imports: [
     CurrencyPipe, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule,
+    MascaraDinheiro,
   ],
   template: `
     <h2 mat-dialog-title>{{ textos.titulo }}</h2>
@@ -42,7 +45,7 @@ const TEXTOS: Record<AcaoDoCaixa, { titulo: string; valor: string; texto: string
         <mat-form-field appearance="outline" floatLabel="always">
           <mat-label>{{ textos.valor }}</mat-label>
           <span matTextPrefix>R$&nbsp;</span>
-          <input matInput type="number" step="0.01" min="0" formControlName="valor" />
+          <input matInput appDinheiro formControlName="valor" />
           <mat-error>Informe o valor</mat-error>
         </mat-form-field>
 
@@ -100,7 +103,7 @@ export class CaixaForm {
 
   protected salvar(): void {
     if (this.formulario.invalid || this.salvando()) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -112,7 +115,7 @@ export class CaixaForm {
       next: (caixa) => this.dialog.close(caixa),
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui salvar.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui salvar.'));
       },
     });
   }

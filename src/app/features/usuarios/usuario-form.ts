@@ -9,6 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { ErroApi, Papel, Usuario } from '../../core/models/api.models';
 import { UsuarioRequest, UsuarioService } from '../../core/api/usuario.service';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 /**
  * Criacao de login para um funcionario. So criacao: o backend nao expoe edicao de
@@ -21,7 +22,7 @@ import { UsuarioRequest, UsuarioService } from '../../core/api/usuario.service';
     MatButtonModule, MatSelectModule,
   ],
   template: `
-    <h2 mat-dialog-title>Novo usuario</h2>
+    <h2 mat-dialog-title>Novo usuário</h2>
 
     <mat-dialog-content>
       <form [formGroup]="formulario" class="campos">
@@ -37,9 +38,9 @@ import { UsuarioRequest, UsuarioService } from '../../core/api/usuario.service';
           <mat-label>Login</mat-label>
           <input matInput formControlName="login" autocomplete="off"
                  autocapitalize="none" spellcheck="false" />
-          <mat-hint>E com ele que a pessoa entra no sistema.</mat-hint>
+          <mat-hint>É com ele que a pessoa entra no sistema.</mat-hint>
           @if (formulario.controls.login.touched && formulario.controls.login.invalid) {
-            <mat-error>De 3 a 60 caracteres: letras sem acento, numeros, ponto, hifen, _ ou &#64;</mat-error>
+            <mat-error>De 3 a 60 caracteres: letras sem acento, números, ponto, hífen, _ ou &#64;</mat-error>
           }
         </mat-form-field>
 
@@ -47,7 +48,7 @@ import { UsuarioRequest, UsuarioService } from '../../core/api/usuario.service';
           <mat-label>E-mail (opcional)</mat-label>
           <input matInput type="email" formControlName="email" autocomplete="off" />
           @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
-            <mat-error>Informe um e-mail valido</mat-error>
+            <mat-error>Informe um e-mail válido</mat-error>
           }
         </mat-form-field>
 
@@ -60,16 +61,16 @@ import { UsuarioRequest, UsuarioService } from '../../core/api/usuario.service';
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Nivel</mat-label>
+          <mat-label>Nível</mat-label>
           <mat-select formControlName="role">
-            <mat-option value="COMUM">Comum - so as telas que voce liberar</mat-option>
-            <mat-option value="ADMIN">Admin - tambem gerencia usuarios e permissoes</mat-option>
+            <mat-option value="COMUM">Comum - só as telas que você liberar</mat-option>
+            <mat-option value="ADMIN">Admin - também gerencia usuários e permissões</mat-option>
           </mat-select>
         </mat-form-field>
 
         <p class="dica">
-          Depois de criar, use o botao de permissoes na lista para liberar as telas.
-          Um usuario novo nao enxerga nada ate isso ser feito.
+          Depois de criar, use o botão de permissões na lista para liberar as telas.
+          Um usuário novo não enxerga nada até isso ser feito.
         </p>
 
         @if (erro()) {
@@ -127,7 +128,7 @@ export class UsuarioForm {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -149,7 +150,7 @@ export class UsuarioForm {
         this.salvando.set(false);
         // 409 de login (ou e-mail) ja cadastrado.
         const corpoDoErro = falha.error as ErroApi | null;
-        this.erro.set(corpoDoErro?.mensagem ?? 'Nao consegui criar o usuario.');
+        this.erro.set(corpoDoErro?.mensagem ?? 'Não consegui criar o usuário.');
       },
     });
   }

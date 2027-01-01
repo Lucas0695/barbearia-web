@@ -31,7 +31,7 @@
         <mat-icon>chevron_left</mat-icon>
       </button>
       <button mat-button (click)="irParaHoje()" [disabled]="ehHoje()">Hoje</button>
-      <button mat-icon-button (click)="mudarDia(1)" matTooltip="Proximo dia">
+      <button mat-icon-button (click)="mudarDia(1)" matTooltip="Próximo dia">
         <mat-icon>chevron_right</mat-icon>
       </button>
     </div>
@@ -119,7 +119,7 @@
           </header>
 
           @if (agenda.length === 0) {
-            <p class="vazio">Nenhum horario marcado nesse dia.</p>
+            <p class="vazio">Nenhum horário marcado nesse dia.</p>
           } @else {
             <ul class="lista-agenda">
               @for (item of agenda; track item.id) {
@@ -146,7 +146,7 @@
           </header>
 
           @if (maiorFaturamento() === 0) {
-            <p class="vazio">Nenhuma venda lancada nesse dia ainda.</p>
+            <p class="vazio">Nenhuma venda lançada nesse dia ainda.</p>
           } @else {
             <div class="grafico">
               @for (h of horas; track h.hora) {
@@ -167,7 +167,7 @@
       @if (p.agendaDoDia) {
         <section class="cartao">
           <header class="titulo-do-bloco">
-            <h2>Proximos horarios</h2>
+            <h2>Próximos horários</h2>
           </header>
 
           @if (proximos().length === 0) {
@@ -209,7 +209,7 @@
 
   @if (!p.agendamentos && !p.faturamento && !p.clientesNovos && !p.agendaDoDia) {
     <p class="vazio">
-      Nenhuma tela liberada para voce ainda. Peca ao responsavel da barbearia.
+      Nenhuma tela liberada para você ainda. Peça ao responsável da barbearia.
     </p>
   }
 }

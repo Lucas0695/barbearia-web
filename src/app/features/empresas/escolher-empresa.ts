@@ -11,6 +11,7 @@ import { switchMap } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { Empresa } from '../../core/models/api.models';
+import { mascarar } from '../../core/util/mascara';
 import { EmpresaForm } from './empresa-form';
 
 /**
@@ -30,7 +31,7 @@ import { EmpresaForm } from './empresa-form';
       <mat-card-header>
         <mat-card-title>Escolha a barbearia</mat-card-title>
         <mat-card-subtitle>
-          Voce e MASTER: escolha em qual empresa quer trabalhar agora.
+          Você é MASTER: escolha em qual empresa quer trabalhar agora.
         </mat-card-subtitle>
       </mat-card-header>
 
@@ -53,7 +54,7 @@ import { EmpresaForm } from './empresa-form';
               <mat-icon matListItemIcon>storefront</mat-icon>
               <span matListItemTitle>{{ empresa.nome }}</span>
               @if (empresa.cnpj) {
-                <span matListItemLine>{{ empresa.cnpj }}</span>
+                <span matListItemLine>{{ mascarar('cnpj', empresa.cnpj) }}</span>
               }
               <span matListItemMeta><mat-icon>chevron_right</mat-icon></span>
             </a>
@@ -79,6 +80,7 @@ export class EscolherEmpresa {
   private readonly aviso = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
 
+  protected readonly mascarar = mascarar;
   protected readonly empresas = signal<Empresa[]>([]);
   protected readonly carregando = signal(true);
 
@@ -102,7 +104,7 @@ export class EscolherEmpresa {
       .afterClosed()
       .subscribe((criada?: Empresa) => {
         if (criada) {
-          this.aviso.open(criada.nome + ' cadastrada. O dono ja pode entrar.', 'Fechar', { duration: 5000 });
+          this.aviso.open(criada.nome + ' cadastrada. O dono já pode entrar.', 'Fechar', { duration: 5000 });
           this.carregar();
         }
       });
@@ -116,7 +118,7 @@ export class EscolherEmpresa {
       .pipe(switchMap(() => this.auth.carregarPerfil()))
       .subscribe({
         next: () => {
-          this.aviso.open('Voce esta em ' + empresa.nome, 'Fechar', { duration: 4000 });
+          this.aviso.open('Você está em ' + empresa.nome, 'Fechar', { duration: 4000 });
           this.router.navigate(['/inicio']);
         },
         error: () => this.carregando.set(false),

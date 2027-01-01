@@ -20,6 +20,7 @@ import { Venda } from '../../core/models/api.models';
 import { paraDataIso } from '../../core/util/data';
 import { mensagemDeErro } from '../../core/util/erro';
 import { Comanda, DadosDaComanda } from './comanda';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 /** Vendas do dia, com o fechamento do caixa embaixo. */
 @Component({
@@ -29,6 +30,7 @@ import { Comanda, DadosDaComanda } from './comanda';
     CurrencyPipe, DatePipe, MatCardModule, MatTableModule, MatButtonModule, MatIconModule,
     MatFormFieldModule, MatInputModule, MatDatepickerModule, MatProgressBarModule,
     MatTooltipModule, MatDialogModule,
+    RotuloPipe,
   ],
   templateUrl: './vendas.html',
   styleUrl: './vendas.scss',
@@ -114,7 +116,7 @@ export class Vendas {
       .afterClosed()
       .subscribe((venda?: Venda) => {
         if (venda) {
-          this.aviso.open('Venda lancada', 'Fechar', { duration: 3000 });
+          this.aviso.open('Venda lançada', 'Fechar', { duration: 3000 });
           // A venda pode ter data de outro dia (ex: veio de um horario passado).
           this.dia.set(new Date(venda.dataHora));
           this.carregar();
@@ -132,7 +134,7 @@ export class Vendas {
       // Ex: a comissao dessa venda ja foi paga ao profissional.
       error: (falha: HttpErrorResponse) => {
         if (falha.status === 400 || falha.status === 409) {
-          this.aviso.open(mensagemDeErro(falha, 'Nao consegui estornar.'), 'Fechar', { duration: 8000 });
+          this.aviso.open(mensagemDeErro(falha, 'Não consegui estornar.'), 'Fechar', { duration: 8000 });
         }
       },
     });

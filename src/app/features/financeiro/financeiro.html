@@ -7,29 +7,29 @@
     @if (resumo(); as r) {
       <div class="painel">
         <div class="bloco">
-          <span class="rotulo">A pagar no periodo</span>
+          <span class="rotulo">A pagar no período</span>
           <strong class="saida">{{ r.aPagar | currency: 'BRL' }}</strong>
           @if (r.vencidoAPagar > 0) {
-            <small class="vencido">{{ r.vencidoAPagar | currency: 'BRL' }} ja vencido</small>
+            <small class="vencido">{{ r.vencidoAPagar | currency: 'BRL' }} já vencido</small>
           }
         </div>
 
         <div class="bloco">
-          <span class="rotulo">A receber no periodo</span>
+          <span class="rotulo">A receber no período</span>
           <strong class="entrada">{{ r.aReceber | currency: 'BRL' }}</strong>
           @if (r.vencidoAReceber > 0) {
-            <small class="vencido">{{ r.vencidoAReceber | currency: 'BRL' }} ja vencido</small>
+            <small class="vencido">{{ r.vencidoAReceber | currency: 'BRL' }} já vencido</small>
           }
         </div>
 
         <div class="bloco">
-          <span class="rotulo">Ja entrou</span>
+          <span class="rotulo">Já entrou</span>
           <strong class="entrada">{{ r.recebido + r.faturamentoDeVendas | currency: 'BRL' }}</strong>
           <small>{{ r.faturamentoDeVendas | currency: 'BRL' }} de vendas</small>
         </div>
 
         <div class="bloco">
-          <span class="rotulo">Ja saiu</span>
+          <span class="rotulo">Já saiu</span>
           <strong class="saida">{{ r.pago + r.taxas | currency: 'BRL' }}</strong>
           @if (r.taxas > 0) {
             <small>{{ r.taxas | currency: 'BRL' }} de taxa da maquininha</small>
@@ -48,11 +48,11 @@
 
     <div class="barra">
       <div class="navegacao-do-mes">
-        <button mat-icon-button (click)="mudarMes(-1)" matTooltip="Mes anterior">
+        <button mat-icon-button (click)="mudarMes(-1)" matTooltip="Mês anterior">
           <mat-icon>chevron_left</mat-icon>
         </button>
         <span class="periodo">{{ de() | date: 'MMM/yyyy' }}</span>
-        <button mat-icon-button (click)="mudarMes(1)" matTooltip="Proximo mes">
+        <button mat-icon-button (click)="mudarMes(1)" matTooltip="Próximo mês">
           <mat-icon>chevron_right</mat-icon>
         </button>
       </div>
@@ -67,7 +67,7 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filtro">
-        <mat-label>Situacao</mat-label>
+        <mat-label>Situação</mat-label>
         <mat-select [formControl]="filtroDeStatus">
           <mat-option [value]="null">Todas</mat-option>
           <mat-option value="PENDENTE">Em aberto</mat-option>
@@ -101,7 +101,7 @@
         </ng-container>
 
         <ng-container matColumnDef="descricao">
-          <th mat-header-cell *matHeaderCellDef>Descricao</th>
+          <th mat-header-cell *matHeaderCellDef>Descrição</th>
           <td mat-cell *matCellDef="let c" data-cartao="titulo">
             {{ c.descricao }}
             @if (rotuloDaParcela(c); as parcela) {
@@ -115,7 +115,7 @@
 
         <ng-container matColumnDef="categoria">
           <th mat-header-cell *matHeaderCellDef>Categoria</th>
-          <td mat-cell *matCellDef="let c" data-rotulo="Categoria" [class.sem-valor]="!c.categoria">{{ c.categoria ?? '-' }}</td>
+          <td mat-cell *matCellDef="let c" data-rotulo="Categoria" [class.sem-valor]="!c.categoria">{{ (c.categoria | rotulo) || '-' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="valor">
@@ -130,8 +130,8 @@
         </ng-container>
 
         <ng-container matColumnDef="situacao">
-          <th mat-header-cell *matHeaderCellDef>Situacao</th>
-          <td mat-cell *matCellDef="let c" data-rotulo="Situacao">
+          <th mat-header-cell *matHeaderCellDef>Situação</th>
+          <td mat-cell *matCellDef="let c" data-rotulo="Situação">
             @if (c.status === 'QUITADA') {
               <span class="etiqueta ativo">Quitada</span>
             } @else if (c.status === 'CANCELADA') {
@@ -145,7 +145,7 @@
         </ng-container>
 
         <ng-container matColumnDef="acoes">
-          <th mat-header-cell *matHeaderCellDef aria-label="Acoes"></th>
+          <th mat-header-cell *matHeaderCellDef aria-label="Ações"></th>
           <td mat-cell *matCellDef="let c" class="acoes">
             @if (podeEditar) {
               @if (c.status === 'PENDENTE') {
@@ -174,7 +174,7 @@
     </div>
 
     @if (!carregando() && contas().length === 0) {
-      <p class="vazio">Nenhuma conta nesse periodo.</p>
+      <p class="vazio">Nenhuma conta nesse período.</p>
     }
   </mat-card-content>
 </mat-card>

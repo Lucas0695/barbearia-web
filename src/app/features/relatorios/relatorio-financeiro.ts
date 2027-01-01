@@ -9,6 +9,7 @@ import { RelatorioService } from '../../core/api/relatorio.service';
 import { ErroApi, LinhaFinanceira, RelatorioFinanceiro } from '../../core/models/api.models';
 import { baixarCsv, dataParaCsv, numeroParaCsv } from '../../core/util/csv';
 import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
+import { RotuloPipe, rotulo } from '../../core/util/rotulo';
 
 /** Entradas, saidas e em que se gastou. Os totais vem prontos do backend. */
 @Component({
@@ -16,6 +17,7 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
   imports: [
     CurrencyPipe, DatePipe, DecimalPipe, MatButtonModule, MatIconModule, MatProgressBarModule,
     FiltroDePeriodo,
+    RotuloPipe,
   ],
   styleUrl: './relatorios.scss',
   template: `
@@ -47,10 +49,10 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
             </span>
           </article>
           <article class="cartao indicador">
-            <span class="rotulo">Saidas</span>
+            <span class="rotulo">Saídas</span>
             <strong class="valor">{{ r.totais.saidas | currency: 'BRL' }}</strong>
             <span class="detalhe">
-              contas pagas no periodo
+              contas pagas no período
               @if (r.totais.taxas > 0) {
                 &middot; {{ r.totais.taxas | currency: 'BRL' }} de maquininha
               }
@@ -59,7 +61,7 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
           <article class="cartao indicador" [class.alerta]="r.totais.saldo < 0">
             <span class="rotulo">Saldo</span>
             <strong class="valor">{{ r.totais.saldo | currency: 'BRL' }}</strong>
-            <span class="detalhe">entradas menos saidas</span>
+            <span class="detalhe">entradas menos saídas</span>
           </article>
           <article class="cartao indicador">
             <span class="rotulo">A receber</span>
@@ -79,13 +81,13 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
               <h3>{{ grupo.titulo }}</h3>
               @for (c of categorias(r, grupo.tipo); track c.categoria) {
                 <div class="linha-de-quebra">
-                  <span>{{ c.categoria }}</span>
+                  <span>{{ c.categoria | rotulo }}</span>
                   <span class="fraco">{{ c.quantidade }}x</span>
                   <strong>{{ c.total | currency: 'BRL' }}</strong>
                   <span class="percentual">{{ c.percentual | number: '1.0-1' }}%</span>
                 </div>
               } @empty {
-                <p class="vazio">Nada no periodo.</p>
+                <p class="vazio">Nada no período.</p>
               }
             </section>
           }
@@ -99,7 +101,7 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
                 <thead>
                   <tr>
                     <th>{{ lista.data }}</th>
-                    <th>Descricao</th>
+                    <th>Descrição</th>
                     <th>Categoria</th>
                     <th>Pessoa</th>
                     <th>Pagamento</th>
@@ -111,9 +113,9 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
                     <tr>
                       <td [class.vermelho]="l.vencida">{{ l.data | date: 'dd/MM/yyyy' }}</td>
                       <td>{{ descricao(l) }}</td>
-                      <td class="fraco">{{ l.categoria ?? '-' }}</td>
+                      <td class="fraco">{{ (l.categoria | rotulo) || '-' }}</td>
                       <td>{{ l.pessoaNome ?? '-' }}</td>
-                      <td class="fraco">{{ l.formaPagamento ?? '-' }}</td>
+                      <td class="fraco">{{ (l.formaPagamento | rotulo) || '-' }}</td>
                       <td class="numero destaque">
                         {{ (l.tipo === 'PAGAR' ? -l.valor : l.valor) | currency: 'BRL' }}
                       </td>
@@ -123,7 +125,7 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
               </table>
             </div>
             @if (lista.linhas.length === 0) {
-              <p class="vazio">Nenhuma conta no periodo.</p>
+              <p class="vazio">Nenhuma conta no período.</p>
             }
           </section>
         }
@@ -165,7 +167,7 @@ export class RelatorioFinanceiroAba {
       error: (falha: HttpErrorResponse) => {
         this.relatorio.set(null);
         this.carregando.set(false);
-        this.erro.set((falha.error as ErroApi | null)?.mensagem ?? 'Nao consegui montar o relatorio.');
+        this.erro.set((falha.error as ErroApi | null)?.mensagem ?? 'Não consegui montar o relatório.');
       },
     });
   }
@@ -177,7 +179,7 @@ export class RelatorioFinanceiroAba {
   protected listas(r: RelatorioFinanceiro) {
     return [
       { titulo: 'Contas pagas e recebidas', data: 'Pagamento', linhas: r.realizadas },
-      { titulo: 'Em aberto com vencimento no periodo', data: 'Vencimento', linhas: r.emAberto },
+      { titulo: 'Em aberto com vencimento no período', data: 'Vencimento', linhas: r.emAberto },
     ];
   }
 
@@ -193,14 +195,14 @@ export class RelatorioFinanceiroAba {
 
     const contas = (linhas: LinhaFinanceira[]) => linhas.map((l) => [
       dataParaCsv(l.data), l.tipo === 'PAGAR' ? 'A pagar' : 'A receber', this.descricao(l),
-      l.categoria ?? '', l.pessoaNome ?? '', l.formaPagamento ?? '', numeroParaCsv(l.valor),
+      rotulo(l.categoria), l.pessoaNome ?? '', rotulo(l.formaPagamento), numeroParaCsv(l.valor),
     ]);
-    const colunas = ['Tipo', 'Descricao', 'Categoria', 'Pessoa', 'Pagamento', 'Valor'];
+    const colunas = ['Tipo', 'Descrição', 'Categoria', 'Pessoa', 'Pagamento', 'Valor'];
 
     baixarCsv(`financeiro-${r.de}-a-${r.ate}.csv`, [
       {
         titulo: `Financeiro - ${dataParaCsv(r.de)} a ${dataParaCsv(r.ate)}`,
-        cabecalho: ['Vendas', 'Contas recebidas', 'Entradas', 'Saidas', 'Saldo', 'A receber', 'A pagar',
+        cabecalho: ['Vendas', 'Contas recebidas', 'Entradas', 'Saídas', 'Saldo', 'A receber', 'A pagar',
                     'Vencido a receber', 'Vencido a pagar'],
         linhas: [[
           r.totais.faturamentoDeVendas, r.totais.contasRecebidas, r.totais.entradas, r.totais.saidas,
@@ -211,7 +213,7 @@ export class RelatorioFinanceiroAba {
         titulo: 'Por categoria',
         cabecalho: ['Tipo', 'Categoria', 'Contas', 'Total', '%'],
         linhas: r.porCategoria.map((c) => [
-          c.tipo === 'PAGAR' ? 'Despesa' : 'Recebimento', c.categoria, c.quantidade,
+          c.tipo === 'PAGAR' ? 'Despesa' : 'Recebimento', rotulo(c.categoria), c.quantidade,
           numeroParaCsv(c.total), numeroParaCsv(c.percentual, 1),
         ]),
       },

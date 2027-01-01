@@ -12,22 +12,22 @@
     }
 
     <mat-tab-group>
-      <mat-tab label="Regua">
+      <mat-tab label="Régua">
         <form [formGroup]="formulario" class="regua">
-          <h3>Quem tem horario amanha</h3>
+          <h3>Quem tem horário amanhã</h3>
           <mat-slide-toggle formControlName="horarioAtivo">
-            Lembrar do horario na vespera, automaticamente
+            Lembrar do horário na véspera, automaticamente
           </mat-slide-toggle>
 
           <div class="lado-a-lado">
             <mat-form-field appearance="outline">
-              <mat-label>Hora do envio, na vespera</mat-label>
+              <mat-label>Hora do envio, na véspera</mat-label>
               <input matInput type="time" formControlName="horaEnvioHorario" />
             </mat-form-field>
           </div>
 
           <mat-form-field appearance="outline">
-            <mat-label>Mensagem do horario</mat-label>
+            <mat-label>Mensagem do horário</mat-label>
             <textarea matInput rows="3" formControlName="mensagemHorario"></textarea>
             <mat-hint>
               Use &#123;nome&#125;, &#123;dia&#125;, &#123;hora&#125;, &#123;servico&#125;,
@@ -48,9 +48,9 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Nao repetir antes de</mat-label>
+              <mat-label>Não repetir antes de</mat-label>
               <input matInput type="number" min="1" formControlName="intervaloMinimoDias" />
-              <mat-hint>Trava anti-insistencia, em dias.</mat-hint>
+              <mat-hint>Trava anti-insistência, em dias.</mat-hint>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
@@ -63,20 +63,20 @@
             <mat-label>Mensagem</mat-label>
             <textarea matInput rows="3" formControlName="mensagem"></textarea>
             <mat-hint>
-              Use &#123;nome&#125; (so o primeiro nome), &#123;dias&#125; e &#123;barbearia&#125;.
+              Use &#123;nome&#125; (só o primeiro nome), &#123;dias&#125; e &#123;barbearia&#125;.
             </mat-hint>
           </mat-form-field>
 
           <mat-checkbox formControlName="modoSimulacao">
-            Modo simulacao - registra o lembrete mas nao envia nada de verdade
+            Modo simulação - registra o lembrete mas não envia nada de verdade
           </mat-checkbox>
 
           <fieldset class="credenciais">
-            <legend>Conexao com o WhatsApp</legend>
+            <legend>Conexão com o WhatsApp</legend>
             <p class="dica">
-              So precisa preencher para desligar o modo simulacao.
+              Só precisa preencher para desligar o modo simulação.
               @if (config()?.tokenConfigurado) {
-                Ja existe um token salvo - deixe em branco para manter.
+                Já existe um token salvo - deixe em branco para manter.
               }
             </p>
 
@@ -92,7 +92,7 @@
               </mat-form-field>
 
               <mat-form-field appearance="outline">
-                <mat-label>Numero remetente</mat-label>
+                <mat-label>Número remetente</mat-label>
                 <input matInput formControlName="numeroRemetente" placeholder="5544999998888" />
               </mat-form-field>
             </div>
@@ -104,17 +104,17 @@
 
           @if (podeEditar) {
             <div class="acoes">
-              <button mat-flat-button (click)="salvar()" [disabled]="salvando()">Salvar regua</button>
+              <button mat-flat-button (click)="salvar()" [disabled]="salvando()">Salvar régua</button>
             </div>
           }
         </form>
       </mat-tab>
 
-      <mat-tab [label]="'Horarios de amanha (' + deAmanha().length + ')'">
+      <mat-tab [label]="'Horários de amanhã (' + deAmanha().length + ')'">
         <div class="aba">
           <div class="barra">
             <span class="dica">
-              O botao de conversa abre o seu WhatsApp com a mensagem pronta, sem precisar de API.
+              O botão de conversa abre o seu WhatsApp com a mensagem pronta, sem precisar de API.
             </span>
             <span class="espaco"></span>
             @if (podeEditar && deAmanha().length > 0) {
@@ -142,7 +142,7 @@
               </a>
             </div>
           } @empty {
-            <p class="vazio">Ninguem com telefone tem horario marcado para amanha.</p>
+            <p class="vazio">Ninguém com telefone tem horário marcado para amanhã.</p>
           }
         </div>
       </mat-tab>
@@ -151,7 +151,7 @@
         <div class="aba">
           @if (!config()?.ativo) {
             <p class="vazio">
-              A regua esta desligada. Ligue na aba anterior para ver quem entraria na fila.
+              A régua está desligada. Ligue na aba anterior para ver quem entraria na fila.
             </p>
           } @else {
             <div class="barra">
@@ -177,7 +177,7 @@
                 </ng-container>
 
                 <ng-container matColumnDef="diasSemVisita">
-                  <th mat-header-cell *matHeaderCellDef class="numero">Sem vir ha</th>
+                  <th mat-header-cell *matHeaderCellDef class="numero">Sem vir há</th>
                   <td mat-cell *matCellDef="let p" data-cartao="destaque" class="numero">{{ p.diasSemVisita }} dias</td>
                 </ng-container>
 
@@ -187,10 +187,10 @@
                 </ng-container>
 
                 <ng-container matColumnDef="acoes">
-                  <th mat-header-cell *matHeaderCellDef aria-label="Acoes"></th>
+                  <th mat-header-cell *matHeaderCellDef aria-label="Ações"></th>
                   <td mat-cell *matCellDef="let p" class="acoes">
                     @if (podeEditar) {
-                      <button mat-icon-button (click)="enviarPara(p)" matTooltip="Mandar so para este">
+                      <button mat-icon-button (click)="enviarPara(p)" matTooltip="Mandar só para este">
                         <mat-icon>send</mat-icon>
                       </button>
                     }
@@ -203,7 +203,7 @@
             </div>
 
             @if (pendentes().length === 0) {
-              <p class="vazio">Ninguem na fila agora - todo mundo apareceu recentemente.</p>
+              <p class="vazio">Ninguém na fila agora - todo mundo apareceu recentemente.</p>
             }
           }
         </div>
@@ -229,7 +229,7 @@
               </ng-container>
 
               <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef>Situacao</th>
+                <th mat-header-cell *matHeaderCellDef>Situação</th>
                 <td mat-cell *matCellDef="let l" data-cartao="destaque">
                   @if (l.status === 'ENVIADO') {
                     <span class="etiqueta ativo">Enviado</span>

@@ -17,6 +17,8 @@ import { PessoaService } from '../../core/api/pessoa.service';
 import { FormaPagamento, Pessoa } from '../../core/models/api.models';
 import { paraDataIso } from '../../core/util/data';
 import { mensagemDeErro } from '../../core/util/erro';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 /** Vende um pacote para um cliente, ja recebendo (ou nao) a primeira mensalidade. */
 @Component({
@@ -25,6 +27,7 @@ import { mensagemDeErro } from '../../core/util/erro';
   imports: [
     CurrencyPipe, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatCheckboxModule, MatSelectModule, MatDatepickerModule,
+    RotuloPipe,
   ],
   template: `
     <h2 mat-dialog-title>Vender pacote</h2>
@@ -53,7 +56,7 @@ import { mensagemDeErro } from '../../core/util/erro';
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Comeca em</mat-label>
+            <mat-label>Começa em</mat-label>
             <input matInput [matDatepicker]="seletor" formControlName="dataInicio" />
             <mat-datepicker-toggle matIconSuffix [for]="seletor" />
             <mat-datepicker #seletor />
@@ -62,14 +65,14 @@ import { mensagemDeErro } from '../../core/util/erro';
 
         @if (plano(); as p) {
           <p class="aviso-do-formulario">
-            <strong>{{ p.preco | currency: 'BRL' }}</strong> por mes,
-            {{ p.usosPorMes === null ? 'uso ilimitado' : p.usosPorMes + ' uso(s) por mes' }}.
+            <strong>{{ p.preco | currency: 'BRL' }}</strong> por mês,
+            {{ p.usosPorMes === null ? 'uso ilimitado' : p.usosPorMes + ' uso(s) por mês' }}.
             As proximas mensalidades vencem sempre nesse mesmo dia.
           </p>
         }
 
         <mat-form-field appearance="outline">
-          <mat-label>Observacoes</mat-label>
+          <mat-label>Observações</mat-label>
           <input matInput formControlName="observacoes" />
         </mat-form-field>
 
@@ -80,7 +83,7 @@ import { mensagemDeErro } from '../../core/util/erro';
             <mat-label>Forma de pagamento</mat-label>
             <mat-select formControlName="formaPagamento">
               @for (forma of formas; track forma) {
-                <mat-option [value]="forma">{{ forma }}</mat-option>
+                <mat-option [value]="forma">{{ forma | rotulo }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
@@ -129,7 +132,7 @@ export class AssinaturaForm {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -147,7 +150,7 @@ export class AssinaturaForm {
       next: (salvo) => this.dialog.close(salvo),
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui vender o pacote.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui vender o pacote.'));
       },
     });
   }

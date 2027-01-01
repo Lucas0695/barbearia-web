@@ -10,7 +10,7 @@
     <mat-nav-list>
       <a mat-list-item routerLink="/inicio" routerLinkActive="ativo" (click)="aoNavegar()">
         <mat-icon matListItemIcon>home</mat-icon>
-        <span matListItemTitle>Inicio</span>
+        <span matListItemTitle>Início</span>
       </a>
 
       @for (item of itens(); track item.rota) {
@@ -33,7 +33,7 @@
       @if (podeGerenciarUsuarios()) {
         <a mat-list-item routerLink="/usuarios" routerLinkActive="ativo" (click)="aoNavegar()">
           <mat-icon matListItemIcon>manage_accounts</mat-icon>
-          <span matListItemTitle>Usuarios</span>
+          <span matListItemTitle>Usuários</span>
         </a>
         <a mat-list-item routerLink="/auditoria" routerLinkActive="ativo" (click)="aoNavegar()">
           <mat-icon matListItemIcon>history</mat-icon>
@@ -99,7 +99,7 @@
       <nav class="barra-de-baixo" aria-label="Principal">
         <a routerLink="/inicio" routerLinkActive="aqui">
           <mat-icon>home</mat-icon>
-          Inicio
+          Início
         </a>
         @for (item of atalhos(); track item.rota) {
           <a [routerLink]="item.rota" routerLinkActive="aqui">

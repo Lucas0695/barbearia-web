@@ -17,7 +17,7 @@ const ROTULOS: Record<TipoMovimentoCaixa, string> = {
   VENDA: 'Venda',
   RECEBIMENTO: 'Recebimento',
   PAGAMENTO: 'Pagamento',
-  SUPRIMENTO: 'Reforco',
+  SUPRIMENTO: 'Reforço',
   SANGRIA: 'Retirada',
 };
 

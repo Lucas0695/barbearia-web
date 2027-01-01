@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 
 import { UsuarioService } from '../../core/api/usuario.service';
 import { ErroApi, Usuario } from '../../core/models/api.models';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 /** Senha nova para quem esqueceu a dele. O sistema nao manda e-mail, entao o ADMIN resolve. */
 @Component({
@@ -29,8 +30,8 @@ import { ErroApi, Usuario } from '../../core/models/api.models';
         </mat-form-field>
 
         <p class="dica">
-          Passe a senha para a pessoa e peca para ela trocar em "Alterar minha senha".
-          Se ela estiver logada, a sessao cai agora.
+          Passe a senha para a pessoa e peça para ela trocar em "Alterar minha senha".
+          Se ela estiver logada, a sessão cai agora.
         </p>
 
         @if (erro()) {
@@ -85,7 +86,7 @@ export class RedefinirSenhaForm {
       return;
     }
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -97,7 +98,7 @@ export class RedefinirSenhaForm {
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
         const corpo = falha.error as ErroApi | null;
-        this.erro.set(corpo?.mensagem ?? 'Nao consegui trocar a senha.');
+        this.erro.set(corpo?.mensagem ?? 'Não consegui trocar a senha.');
       },
     });
   }

@@ -17,7 +17,7 @@ import { ItemDePermissao, UsuarioService } from '../../core/api/usuario.service'
   selector: 'app-permissoes-form',
   imports: [MatDialogModule, MatButtonModule, MatCheckboxModule, MatProgressBarModule],
   template: `
-    <h2 mat-dialog-title>Permissoes de {{ usuario.nome }}</h2>
+    <h2 mat-dialog-title>Permissões de {{ usuario.nome }}</h2>
 
     <mat-dialog-content>
       @if (carregando()) {
@@ -52,7 +52,7 @@ import { ItemDePermissao, UsuarioService } from '../../core/api/usuario.service'
       </table>
 
       <p class="dica">
-        Marcar "editar" liga o "ver" junto - nao da para gravar numa tela que a pessoa
+        Marcar "editar" liga o "ver" junto - não dá para gravar numa tela que a pessoa
         nem enxerga.
       </p>
 
@@ -156,7 +156,7 @@ export class PermissoesForm {
       next: () => this.dialog.close(true),
       error: () => {
         this.salvando.set(false);
-        this.erro.set('Nao consegui salvar as permissoes.');
+        this.erro.set('Não consegui salvar as permissões.');
       },
     });
   }

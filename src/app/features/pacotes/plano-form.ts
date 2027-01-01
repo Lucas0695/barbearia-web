@@ -11,6 +11,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { PacoteService, Plano, ServicoDoPlano } from '../../core/api/pacote.service';
 import { ServicoService } from '../../core/api/servico.service';
 import { mensagemDeErro } from '../../core/util/erro';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
 
 /** Cadastro do plano. Mudar aqui vale para as proximas vendas e mensalidades. */
 @Component({
@@ -18,6 +20,7 @@ import { mensagemDeErro } from '../../core/util/erro';
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule,
     MatCheckboxModule, MatSelectModule,
+    MascaraDinheiro,
   ],
   template: `
     <h2 mat-dialog-title>{{ plano ? 'Editar plano' : 'Novo plano' }}</h2>
@@ -31,31 +34,31 @@ import { mensagemDeErro } from '../../core/util/erro';
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Descricao</mat-label>
+          <mat-label>Descrição</mat-label>
           <input matInput formControlName="descricao" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Servicos que o pacote cobre</mat-label>
+          <mat-label>Serviços que o pacote cobre</mat-label>
           <mat-select formControlName="servicoIds" multiple>
             @for (servico of servicos(); track servico.id) {
               <mat-option [value]="servico.id">{{ servico.nome }}</mat-option>
             }
           </mat-select>
-          <mat-error>Escolha pelo menos um servico</mat-error>
+          <mat-error>Escolha pelo menos um serviço</mat-error>
         </mat-form-field>
 
         <div class="par">
           <mat-form-field appearance="outline" floatLabel="always">
             <mat-label>Mensalidade</mat-label>
             <span matTextPrefix>R$&nbsp;</span>
-            <input matInput type="number" step="0.01" min="0.01" formControlName="preco" />
+            <input matInput appDinheiro formControlName="preco" />
             <mat-error>Informe o valor</mat-error>
           </mat-form-field>
 
           @if (!formulario.controls.ilimitado.value) {
             <mat-form-field appearance="outline">
-              <mat-label>Usos por mes</mat-label>
+              <mat-label>Usos por mês</mat-label>
               <input matInput type="number" min="1" formControlName="usosPorMes" />
               <mat-error>Pelo menos 1</mat-error>
             </mat-form-field>
@@ -66,7 +69,7 @@ import { mensagemDeErro } from '../../core/util/erro';
 
         @if (plano) {
           <p class="aviso-do-formulario">
-            Quem ja assina continua pagando o preco que contratou. Para reajustar, abra o
+            Quem já assina continua pagando o preço que contratou. Para reajustar, abra o
             pacote do cliente.
           </p>
         }
@@ -117,7 +120,7 @@ export class PlanoForm {
     const usosInvalidos = !valores.ilimitado && this.formulario.controls.usosPorMes.invalid;
     const c = this.formulario.controls;
     if (c.nome.invalid || c.servicoIds.invalid || c.preco.invalid || usosInvalidos) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -134,7 +137,7 @@ export class PlanoForm {
       next: (salvo) => this.dialog.close(salvo),
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui salvar o plano.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui salvar o plano.'));
       },
     });
   }

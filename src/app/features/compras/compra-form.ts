@@ -18,6 +18,9 @@ import { PessoaService } from '../../core/api/pessoa.service';
 import { ProdutoService } from '../../core/api/produto.service';
 import { ErroApi, FormaPagamento, Pessoa, Produto } from '../../core/models/api.models';
 import { paraDataIso } from '../../core/util/data';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 const FORMAS: FormaPagamento[] = ['DINHEIRO', 'PIX', 'DEBITO', 'CREDITO', 'OUTRO'];
 
@@ -35,6 +38,8 @@ const FORMAS: FormaPagamento[] = ['DINHEIRO', 'PIX', 'DEBITO', 'CREDITO', 'OUTRO
     CurrencyPipe, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, MatButtonModule, MatIconModule, MatDatepickerModule, MatTooltipModule,
     MatSlideToggleModule,
+    MascaraDinheiro,
+    RotuloPipe,
   ],
   templateUrl: './compra-form.html',
   styleUrl: './compra-form.scss',
@@ -130,7 +135,7 @@ export class CompraForm {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -163,7 +168,7 @@ export class CompraForm {
         // Fornecedor inativo, produto inativo, desconto maior que a compra: tudo isso se
         // corrige aqui dentro, entao a mensagem fica no dialogo, nao num toast.
         if (erro.status === 400 || erro.status === 404 || erro.status === 409) {
-          this.erroDaApi.set((erro.error as ErroApi)?.mensagem ?? 'Nao consegui lancar a compra.');
+          this.erroDaApi.set((erro.error as ErroApi)?.mensagem ?? 'Não consegui lançar a compra.');
         }
       },
     });

@@ -308,7 +308,15 @@ do backend, senao o navegador barra as chamadas.
   o `/me` usa `id` e `empresaAtual`, enquanto o login usa `usuarioId` e `empresaId`.
 - Tela com campo de data usa `provideDataBrasileira()`, **nunca** o `provideNativeDateAdapter()` do
   Material: o nativo le data digitada no padrao americano, e 05/02 vira 2 de maio sem avisar.
-- Telefone trafega **so com digitos**; a mascara e so exibicao (`formatarTelefone`).
+- Telefone e CPF/CNPJ sao gravados **so com digitos** pelo backend. Na digitacao, use `appMascara="telefone"`
+  (ou `documento`, `cnpj`): formata, limita o tamanho e recusa valor incompleto. Na lista, `formatarTelefone`.
+- **Texto que aparece na tela leva acento**; comentario e codigo, nao. Codigo gravado sem acento (`DEBITO`,
+  `COMISSAO`) passa pelo pipe `rotulo` na hora de mostrar.
+- Dinheiro usa `appDinheiro` no input, sem `type="number"`: os centavos entram pela direita e o formulario
+  continua guardando `number` (ou `null`, vazio). Na tela, sempre `currency: 'BRL'`.
+- Erro do servidor em dialog vai em `role="alert"`: o `styles.scss` gruda ele acima dos botoes, sempre visivel.
+  Campo faltando: chame `mostrarPendencias(formulario)`, que rola ate o primeiro.
+- Coluna de tabela leva `data-rotulo` (e `data-cartao` no titulo e no destaque): no celular a linha vira cartao.
 
 ## Gestao de usuarios: por que fica fora do sistema de telas
 

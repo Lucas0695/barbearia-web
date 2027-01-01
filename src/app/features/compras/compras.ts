@@ -15,6 +15,7 @@ import { CompraService } from '../../core/api/compra.service';
 import { Compra, ErroApi } from '../../core/models/api.models';
 import { paraDataIso } from '../../core/util/data';
 import { CompraForm } from './compra-form';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 /**
  * Compras do mes. Lista, e nao tabela, pelo mesmo motivo da agenda: cabe no celular,
@@ -25,6 +26,7 @@ import { CompraForm } from './compra-form';
   imports: [
     CurrencyPipe, DatePipe, MatCardModule, MatButtonModule, MatIconModule,
     MatProgressBarModule, MatMenuModule, MatTooltipModule, MatDialogModule,
+    RotuloPipe,
   ],
   templateUrl: './compras.html',
   styleUrl: './compras.scss',
@@ -85,7 +87,7 @@ export class Compras {
       .afterClosed()
       .subscribe((salva?: Compra) => {
         if (salva) {
-          this.aviso.open('Compra lancada: estoque e conta a pagar atualizados', 'Fechar', { duration: 4000 });
+          this.aviso.open('Compra lançada: estoque e conta a pagar atualizados', 'Fechar', { duration: 4000 });
           // A compra pode ser de outro mes (nota que chegou atrasada): vai para o mes dela.
           this.mes.set(new Date(salva.dataCompra + 'T00:00:00'));
           this.carregar();
@@ -103,7 +105,7 @@ export class Compras {
       error: (falha: HttpErrorResponse) => {
         if (falha.status === 400 || falha.status === 409) {
           const mensagem = (falha.error as ErroApi | null)?.mensagem;
-          this.aviso.open(mensagem ?? 'Nao consegui estornar a compra.', 'Fechar', { duration: 8000 });
+          this.aviso.open(mensagem ?? 'Não consegui estornar a compra.', 'Fechar', { duration: 8000 });
         }
       },
     });

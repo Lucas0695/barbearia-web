@@ -16,19 +16,19 @@
       <div class="cartao">
         <small>Saldo</small>
         <strong>{{ d.assinatura.situacao.ilimitado ? 'Ilimitado' : d.assinatura.situacao.saldo + ' uso(s)' }}</strong>
-        <small>{{ d.assinatura.situacao.usos }} ja usado(s)</small>
+        <small>{{ d.assinatura.situacao.usos }} já usado(s)</small>
       </div>
       <div class="cartao">
         <small>Mensalidade</small>
         <strong>{{ d.assinatura.preco | currency: 'BRL' }}</strong>
-        <small>{{ d.assinatura.usosPorMes === null ? 'sem limite' : d.assinatura.usosPorMes + ' uso(s) por mes' }}</small>
+        <small>{{ d.assinatura.usosPorMes === null ? 'sem limite' : d.assinatura.usosPorMes + ' uso(s) por mês' }}</small>
       </div>
       <div class="cartao">
         @if (d.assinatura.status === 'CANCELADA') {
           <small>Cancelado em</small>
           <strong>{{ d.assinatura.dataCancelamento | date: 'dd/MM/yyyy' }}</strong>
         } @else {
-          <small>Proximo vencimento</small>
+          <small>Próximo vencimento</small>
           <strong>{{ (d.assinatura.situacao.proximoVencimento | date: 'dd/MM/yyyy') ?? '-' }}</strong>
         }
         <small>cliente desde {{ d.assinatura.dataInicio | date: 'dd/MM/yyyy' }}</small>
@@ -50,7 +50,7 @@
               <td>
                 @if (m.status === 'QUITADA') {
                   <span class="etiqueta ativo">Paga</span>
-                  <small>&nbsp;{{ m.dataPagamento | date: 'dd/MM/yyyy' }} {{ m.formaPagamento }}</small>
+                  <small>&nbsp;{{ m.dataPagamento | date: 'dd/MM/yyyy' }} {{ m.formaPagamento | rotulo }}</small>
                 } @else if (m.status === 'CANCELADA') {
                   <span class="etiqueta inativo">Cancelada</span>
                 } @else if (m.vencida) {
@@ -72,7 +72,7 @@
 
     <h3>Usos</h3>
     @if (d.usos.length === 0) {
-      <small>Ainda nao usou.</small>
+      <small>Ainda não usou.</small>
     } @else {
       <div class="rolagem">
         <table>
@@ -94,20 +94,20 @@
         <mat-form-field appearance="outline" floatLabel="always">
           <mat-label>Nova mensalidade</mat-label>
           <span matTextPrefix>R$&nbsp;</span>
-          <input matInput type="number" step="0.01" min="0.01" [formControl]="novoPreco" />
-          <mat-hint>Vale a partir da proxima.</mat-hint>
+          <input matInput appDinheiro [formControl]="novoPreco" />
+          <mat-hint>Vale a partir da próxima.</mat-hint>
           <mat-error>Informe o valor</mat-error>
         </mat-form-field>
-        <button mat-flat-button (click)="reajustar()" [disabled]="salvando()">Salvar preco</button>
+        <button mat-flat-button (click)="reajustar()" [disabled]="salvando()">Salvar preço</button>
         <button mat-button (click)="painel.set(null)">Voltar</button>
       </div>
     }
 
     @if (painel() === 'cancelamento') {
       <div class="linha">
-        <span>O cliente perde o saldo e nao gera mais mensalidade.</span>
+        <span>O cliente perde o saldo e não gera mais mensalidade.</span>
         @if (devendo()) {
-          <mat-checkbox [formControl]="perdoarDivida">Perdoar o que esta em aberto</mat-checkbox>
+          <mat-checkbox [formControl]="perdoarDivida">Perdoar o que está em aberto</mat-checkbox>
         }
         <button mat-flat-button (click)="cancelar()" [disabled]="salvando()">Confirmar cancelamento</button>
         <button mat-button (click)="painel.set(null)">Voltar</button>
@@ -125,7 +125,7 @@
 <mat-dialog-actions align="end">
   @if (podeEditar && detalhe()?.assinatura?.status === 'ATIVA' && !painel()) {
     <button mat-button (click)="painel.set('cancelamento')">Cancelar pacote</button>
-    <button mat-button (click)="painel.set('reajuste')">Reajustar preco</button>
+    <button mat-button (click)="painel.set('reajuste')">Reajustar preço</button>
   }
   <button mat-flat-button mat-dialog-close>Fechar</button>
 </mat-dialog-actions>

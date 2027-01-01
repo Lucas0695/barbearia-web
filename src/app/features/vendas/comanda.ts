@@ -23,6 +23,9 @@ import { ServicoService } from '../../core/api/servico.service';
 import { ItemDeVendaRequest, VendaRequest, VendaService } from '../../core/api/venda.service';
 import { centavos } from '../../core/util/dinheiro';
 import { mensagemDeErro } from '../../core/util/erro';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 export interface DadosDaComanda {
   /** Quando vem de um horario marcado, a comanda ja abre preenchida e o conclui ao salvar. */
@@ -51,6 +54,8 @@ interface Cobertura {
   imports: [
     CurrencyPipe, ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatSelectModule, MatIconModule, MatCheckboxModule,
+    MascaraDinheiro,
+    RotuloPipe,
   ],
   templateUrl: './comanda.html',
   styleUrl: './comanda.scss',
@@ -222,7 +227,7 @@ export class Comanda {
       .reduce((soma, i) => soma + Number(i.get('quantidade')?.value ?? 0), 0);
     const disponivel = assinatura.situacao.saldo - nosOutros;
     return disponivel >= Number(item.get('quantidade')?.value ?? 0)
-      ? null : 'so tem ' + Math.max(disponivel, 0) + ' uso(s) disponivel(is)';
+      ? null : 'só tem ' + Math.max(disponivel, 0) + ' uso(s) disponível(is)';
   }
 
   /** Quem tem pacote espera usar: ja vem marcado, e da para desmarcar. */
@@ -292,7 +297,7 @@ export class Comanda {
   protected salvar(): void {
     if (this.formulario.invalid || this.descontoExcessivo() || this.divisaoInvalida()
         || this.itens.controls.some((item) => this.pacoteEstourado(item))) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -333,7 +338,7 @@ export class Comanda {
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
         // 409 de estoque insuficiente, 400 de desconto maior que o subtotal...
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui lancar a venda.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui lançar a venda.'));
       },
     });
   }

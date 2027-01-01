@@ -154,9 +154,9 @@ export class Pessoas {
   /** Quem tem os dois papeis ganha uma etiqueta, para nao parecer cadastro duplicado. */
   protected outroPapel(pessoa: Pessoa): string | null {
     if (this.ehFornecedor) {
-      return pessoa.ehCliente ? 'tambem cliente' : null;
+      return pessoa.ehCliente ? 'também cliente' : null;
     }
-    return pessoa.ehFornecedor ? 'tambem fornecedor' : null;
+    return pessoa.ehFornecedor ? 'também fornecedor' : null;
   }
 
   protected readonly formatarTelefone = formatarTelefone;

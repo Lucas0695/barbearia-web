@@ -1,6 +1,6 @@
 <mat-card>
   <mat-card-header>
-    <mat-card-title>Relatorios</mat-card-title>
+    <mat-card-title>Relatórios</mat-card-title>
   </mat-card-header>
 
   <mat-card-content>
@@ -11,14 +11,14 @@
         <div class="aba">
           <div class="barra">
             <mat-form-field appearance="outline" class="busca">
-              <mat-label>Buscar por nome ou codigo de barras</mat-label>
+              <mat-label>Buscar por nome ou código de barras</mat-label>
               <mat-icon matPrefix>search</mat-icon>
               <input matInput [formControl]="busca" />
             </mat-form-field>
 
             <mat-slide-toggle [checked]="apenasEstoqueBaixo()"
                               (change)="alternarEstoqueBaixo($event.checked)">
-              So estoque baixo
+              Só estoque baixo
             </mat-slide-toggle>
 
             <mat-slide-toggle [checked]="incluirInativos()"
@@ -76,14 +76,14 @@
                 <thead>
                   <tr>
                     <th>Produto</th>
-                    <th>Codigo</th>
+                    <th>Código</th>
                     <th class="numero">Custo</th>
                     <th class="numero">Venda</th>
                     <th class="numero">Margem</th>
                     <th class="numero">Estoque</th>
-                    <th class="numero">Minimo</th>
+                    <th class="numero">Mínimo</th>
                     <th class="numero">Valor ao custo</th>
-                    <th>Situacao</th>
+                    <th>Situação</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -134,7 +134,7 @@
       </mat-tab>
 
       <!-- ------------------------------------------------ Vendas -->
-      <mat-tab label="Movimentacao de vendas">
+      <mat-tab label="Movimentação de vendas">
         <div class="aba">
           <div class="barra">
             <mat-form-field appearance="outline" class="campo-de-data">
@@ -146,15 +146,15 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="campo-de-data">
-              <mat-label>Ate</mat-label>
+              <mat-label>Até</mat-label>
               <input matInput [matDatepicker]="seletorAte" [value]="ate()"
                      (dateChange)="escolherAte($event.value)" />
               <mat-datepicker-toggle matIconSuffix [for]="seletorAte" />
               <mat-datepicker #seletorAte />
             </mat-form-field>
 
-            <button mat-button (click)="mesCorrente()">Este mes</button>
-            <button mat-button (click)="mesAnterior()">Mes passado</button>
+            <button mat-button (click)="mesCorrente()">Este mês</button>
+            <button mat-button (click)="mesAnterior()">Mês passado</button>
 
             @if (!presoNaPropriaAgenda) {
               <mat-form-field appearance="outline" class="filtro">
@@ -189,7 +189,7 @@
                   @if (r.totais.canceladas > 0) {
                     {{ r.totais.canceladas }} cancelada(s), {{ r.totais.valorCancelado | currency: 'BRL' }}
                   } @else {
-                    nenhum estorno no periodo
+                    nenhum estorno no período
                   }
                 </span>
               </article>
@@ -207,13 +207,13 @@
                   @if (r.totais.margemPercentual !== null) {
                     margem de {{ r.totais.margemPercentual | number: '1.0-1' }}%
                   } @else {
-                    sem venda no periodo
+                    sem venda no período
                   }
                 </span>
               </article>
 
               <article class="cartao indicador">
-                <span class="rotulo">Ticket medio</span>
+                <span class="rotulo">Ticket médio</span>
                 <strong class="valor">{{ r.totais.ticketMedio | currency: 'BRL' }}</strong>
                 <span class="detalhe">por atendimento</span>
               </article>
@@ -222,7 +222,7 @@
                 <article class="cartao indicador">
                   <span class="rotulo">Taxa da maquininha</span>
                   <strong class="valor">{{ r.totais.taxas | currency: 'BRL' }}</strong>
-                  <span class="detalhe">ja descontada do lucro</span>
+                  <span class="detalhe">já descontada do lucro</span>
                 </article>
               }
 
@@ -255,13 +255,13 @@
                 <h3>Por forma de pagamento</h3>
                 @for (q of r.porFormaPagamento; track q.formaPagamento) {
                   <div class="linha-de-quebra">
-                    <span>{{ q.formaPagamento }}</span>
+                    <span>{{ q.formaPagamento | rotulo }}</span>
                     <span class="fraco">{{ q.quantidade }}x</span>
                     <strong>{{ q.total | currency: 'BRL' }}</strong>
                     <span class="percentual">{{ q.percentual | number: '1.0-1' }}%</span>
                   </div>
                 } @empty {
-                  <p class="vazio">Sem vendas no periodo.</p>
+                  <p class="vazio">Sem vendas no período.</p>
                 }
               </section>
 
@@ -275,7 +275,7 @@
                     <span class="percentual">tkt {{ q.ticketMedio | currency: 'BRL' }}</span>
                   </div>
                 } @empty {
-                  <p class="vazio">Sem vendas no periodo.</p>
+                  <p class="vazio">Sem vendas no período.</p>
                 }
               </section>
 
@@ -294,13 +294,13 @@
                     <span></span>
                   </div>
                 } @empty {
-                  <p class="vazio">Sem itens no periodo.</p>
+                  <p class="vazio">Sem itens no período.</p>
                 }
               </section>
             </div>
 
             <section class="cartao bloco">
-              <h3>Vendas do periodo</h3>
+              <h3>Vendas do período</h3>
 
               <div class="rolagem">
                 <table class="tabela">
@@ -345,7 +345,7 @@
               </div>
 
               @if (r.linhas.length === 0) {
-                <p class="vazio">Nenhuma venda no periodo escolhido.</p>
+                <p class="vazio">Nenhuma venda no período escolhido.</p>
               }
             </section>
 
@@ -361,7 +361,7 @@
       </mat-tab>
 
       <!-- As abas abaixo so sao montadas (e so consultam a API) quando abertas. -->
-      <mat-tab label="Comissoes">
+      <mat-tab label="Comissões">
         <ng-template matTabContent>
           <app-relatorio-comissoes [profissionais]="profissionais()" />
         </ng-template>

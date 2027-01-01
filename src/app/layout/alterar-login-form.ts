@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 
 import { AuthService } from '../core/auth/auth.service';
 import { ErroApi } from '../core/models/api.models';
+import { mostrarPendencias } from '../core/util/pendencias';
 
 /**
  * O usuario trocando o proprio login. Pede a senha atual porque a sessao fica aberta
@@ -29,9 +30,9 @@ import { ErroApi } from '../core/models/api.models';
           <mat-label>Novo login</mat-label>
           <input matInput formControlName="login" autocomplete="off"
                  autocapitalize="none" spellcheck="false" />
-          <mat-hint>E com ele que voce vai entrar da proxima vez.</mat-hint>
+          <mat-hint>É com ele que você vai entrar da próxima vez.</mat-hint>
           @if (formulario.controls.login.touched && formulario.controls.login.invalid) {
-            <mat-error>De 3 a 60 caracteres: letras sem acento, numeros, ponto, hifen, _ ou &#64;</mat-error>
+            <mat-error>De 3 a 60 caracteres: letras sem acento, números, ponto, hífen, _ ou &#64;</mat-error>
           }
         </mat-form-field>
 
@@ -100,7 +101,7 @@ export class AlterarLoginForm {
       return;
     }
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -113,7 +114,7 @@ export class AlterarLoginForm {
         this.salvando.set(false);
         // 400 de senha errada ou 409 de login em uso.
         const corpo = falha.error as ErroApi | null;
-        this.erro.set(corpo?.mensagem ?? 'Nao consegui alterar o login.');
+        this.erro.set(corpo?.mensagem ?? 'Não consegui alterar o login.');
       },
     });
   }

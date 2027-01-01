@@ -18,6 +18,7 @@ import { Bloqueio, ConfiguracaoService } from '../../core/api/configuracao.servi
 import { Profissional } from '../../core/models/api.models';
 import { paraDataHoraLocal } from '../../core/util/data';
 import { mensagemDeErro } from '../../core/util/erro';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 /** Feriado, ferias, dentista: periodos em que nao da para marcar horario. */
 @Component({
@@ -49,7 +50,7 @@ import { mensagemDeErro } from '../../core/util/erro';
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="data" subscriptSizing="dynamic">
-            <mat-label>Ate</mat-label>
+            <mat-label>Até</mat-label>
             <input matInput [matDatepicker]="seletorAte" formControlName="ate" />
             <mat-datepicker-toggle matIconSuffix [for]="seletorAte" />
             <mat-datepicker #seletorAte />
@@ -63,14 +64,14 @@ import { mensagemDeErro } from '../../core/util/erro';
               <input matInput type="time" formControlName="horaDe" />
             </mat-form-field>
             <mat-form-field appearance="outline" class="hora" subscriptSizing="dynamic">
-              <mat-label>As</mat-label>
+              <mat-label>Às</mat-label>
               <input matInput type="time" formControlName="horaAte" />
             </mat-form-field>
           }
 
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <mat-label>Motivo</mat-label>
-            <input matInput formControlName="motivo" placeholder="Feriado, ferias..." />
+            <input matInput formControlName="motivo" placeholder="Feriado, férias..." />
           </mat-form-field>
 
           <button mat-flat-button type="submit" [disabled]="salvando()">Bloquear</button>
@@ -82,7 +83,7 @@ import { mensagemDeErro } from '../../core/util/erro';
       }
       @if (jaMarcados(); as n) {
         <p class="aviso-do-formulario" role="alert">
-          Ja existem {{ n }} horario(s) marcado(s) nesse periodo. Eles continuam na agenda: avise os
+          Já existem {{ n }} horário(s) marcado(s) nesse período. Eles continuam na agenda: avise os
           clientes e remarque.
         </p>
       }
@@ -92,7 +93,7 @@ import { mensagemDeErro } from '../../core/util/erro';
           <div>
             <strong>{{ b.profissionalNome ?? 'Barbearia inteira' }}</strong>
             {{ b.motivo ? '- ' + b.motivo : '' }}
-            <small>{{ b.inicio | date: 'dd/MM/yyyy HH:mm' }} ate {{ b.fim | date: 'dd/MM/yyyy HH:mm' }}</small>
+            <small>{{ b.inicio | date: 'dd/MM/yyyy HH:mm' }} até {{ b.fim | date: 'dd/MM/yyyy HH:mm' }}</small>
           </div>
           @if (podeEditar) {
             <button mat-icon-button (click)="remover(b)" matTooltip="Remover" aria-label="Remover folga">
@@ -158,7 +159,7 @@ export class Folgas {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -177,12 +178,12 @@ export class Folgas {
         this.salvando.set(false);
         this.jaMarcados.set(bloqueio.agendamentosNoPeriodo ?? 0);
         this.formulario.controls.motivo.reset();
-        this.aviso.open('Periodo bloqueado', 'Fechar', { duration: 3000 });
+        this.aviso.open('Período bloqueado', 'Fechar', { duration: 3000 });
         this.carregar();
       },
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui bloquear.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui bloquear.'));
       },
     });
   }
@@ -190,7 +191,7 @@ export class Folgas {
   protected remover(bloqueio: Bloqueio): void {
     this.service.desbloquear(bloqueio.id).subscribe({
       next: () => {
-        this.aviso.open('Periodo liberado', 'Fechar', { duration: 3000 });
+        this.aviso.open('Período liberado', 'Fechar', { duration: 3000 });
         this.carregar();
       },
     });

@@ -12,6 +12,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 import { ErroApi, PapelDePessoa, Pessoa } from '../../core/models/api.models';
 import { PessoaRequest, PessoaService } from '../../core/api/pessoa.service';
+import { Mascara, mascarar } from '../../core/util/mascara';
+import { mostrarPendencias } from '../../core/util/pendencias';
 
 export interface DadosDoFormularioDePessoa {
   pessoa: Pessoa | null;
@@ -30,6 +32,7 @@ export interface DadosDoFormularioDePessoa {
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatDatepickerModule, MatIconModule, MatCheckboxModule,
+    Mascara,
   ],
   templateUrl: './pessoa-form.html',
   styleUrl: './pessoa-form.scss',
@@ -49,8 +52,8 @@ export class PessoaForm {
 
   /** Rotulo da caixa do OUTRO papel. */
   protected readonly rotuloDoOutroPapel = this.ehFornecedor
-    ? 'Tambem e cliente da barbearia'
-    : 'Tambem e fornecedor (vende para a barbearia)';
+    ? 'Também é cliente da barbearia'
+    : 'Também é fornecedor (vende para a barbearia)';
 
   protected readonly salvando = signal(false);
   protected readonly avisoDeTelefone = signal(false);
@@ -61,7 +64,7 @@ export class PessoaForm {
     nome: [this.pessoa?.nome ?? '', [Validators.required, Validators.maxLength(150)]],
     documento: [this.pessoa?.documentoFormatado ?? ''],
     outroPapel: [this.ehFornecedor ? (this.pessoa?.ehCliente ?? false) : (this.pessoa?.ehFornecedor ?? false)],
-    telefone: [this.pessoa?.telefone ?? ''],
+    telefone: [mascarar('telefone', this.pessoa?.telefone)],
     email: [this.pessoa?.email ?? '', [Validators.email]],
     dataNascimento: [this.pessoa?.dataNascimento
       ? new Date(this.pessoa.dataNascimento + 'T00:00:00')
@@ -106,7 +109,7 @@ export class PessoaForm {
           ? 'cliente e fornecedor'
           : encontrada.ehCliente ? 'cliente' : 'fornecedor';
         this.avisoDeDocumento.set(
-          `${encontrada.nome} ja esta cadastrado com esse documento, como ${papelDela}.`
+          `${encontrada.nome} já está cadastrado com esse documento, como ${papelDela}.`
           + ' Edite o cadastro dele e marque o outro papel, em vez de criar um novo.');
       },
     });
@@ -114,7 +117,7 @@ export class PessoaForm {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -146,7 +149,7 @@ export class PessoaForm {
         // Documento invalido (400) e duplicado (409) sao erros que se corrigem aqui
         // dentro; toast serve para confirmar acao, nao para explicar o que consertar.
         if (erro.status === 400 || erro.status === 409) {
-          this.erroDaApi.set((erro.error as ErroApi)?.mensagem ?? 'Nao consegui salvar.');
+          this.erroDaApi.set((erro.error as ErroApi)?.mensagem ?? 'Não consegui salvar.');
         }
       },
     });

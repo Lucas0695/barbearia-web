@@ -14,6 +14,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { DetalheDaAssinatura, Mensalidade, PacoteService } from '../../core/api/pacote.service';
 import { mensagemDeErro } from '../../core/util/erro';
 import { DadosDaBaixa, QuitarForm } from '../financeiro/quitar-form';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 /** O pacote de um cliente: saldo, mensalidades (com o recebimento) e onde foi usado. */
 @Component({
@@ -21,6 +23,8 @@ import { DadosDaBaixa, QuitarForm } from '../financeiro/quitar-form';
   imports: [
     CurrencyPipe, DatePipe, ReactiveFormsModule, MatDialogModule, MatButtonModule,
     MatCheckboxModule, MatFormFieldModule, MatInputModule, MatProgressBarModule,
+    MascaraDinheiro,
+    RotuloPipe,
   ],
   templateUrl: './assinatura-detalhe.html',
   styles: `
@@ -70,7 +74,7 @@ export class AssinaturaDetalhe {
   constructor() {
     this.service.detalhar(this.id).subscribe({
       next: (d) => this.detalhe.set(d),
-      error: (falha: HttpErrorResponse) => this.erro.set(mensagemDeErro(falha, 'Nao consegui abrir o pacote.')),
+      error: (falha: HttpErrorResponse) => this.erro.set(mensagemDeErro(falha, 'Não consegui abrir o pacote.')),
     });
   }
 
@@ -96,7 +100,7 @@ export class AssinaturaDetalhe {
       this.novoPreco.markAsTouched();
       return;
     }
-    this.enviar(this.service.reajustar(this.id, Number(this.novoPreco.value)), 'Preco reajustado');
+    this.enviar(this.service.reajustar(this.id, Number(this.novoPreco.value)), 'Preço reajustado');
   }
 
   protected cancelar(): void {
@@ -115,7 +119,7 @@ export class AssinaturaDetalhe {
       },
       error: (falha: HttpErrorResponse) => {
         this.salvando.set(false);
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui salvar.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui salvar.'));
       },
     });
   }

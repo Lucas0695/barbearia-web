@@ -260,10 +260,26 @@ mat-card {
   font-size: 0.8125rem;
 }
 
+.erro-do-formulario,
+mat-dialog-container .mat-mdc-dialog-content [role='alert'] {
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font-size: 0.875rem;
+}
+
 .erro-do-formulario {
   margin: 0.5rem 1.5rem 0;
-  color: var(--mat-sys-error);
-  font-size: 0.875rem;
+}
+
+/* Gruda no rodape da area que rola: no fim de um formulario alto, o erro do servidor ficava
+   fora da tela e parecia que o botao nao tinha feito nada. */
+mat-dialog-container .mat-mdc-dialog-content [role='alert'] {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
 }
 
 /* ---------------------------------------------------------------------------
@@ -425,6 +441,20 @@ mat-card {
     td.sem-valor,
     td.acoes:not(:has(button, a)) {
       display: none;
+    }
+  }
+
+  /* Dica ou erro de duas linhas empurra o campo de baixo, em vez de passar por cima dele. */
+  .mat-mdc-form-field-subscript-wrapper:not(.mat-mdc-form-field-subscript-dynamic-size) {
+    min-height: 1.25rem;
+
+    &::before {
+      content: none;
+    }
+
+    .mat-mdc-form-field-hint-wrapper,
+    .mat-mdc-form-field-error-wrapper {
+      position: static;
     }
   }
 

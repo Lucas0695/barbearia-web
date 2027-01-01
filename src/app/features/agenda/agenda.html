@@ -2,7 +2,7 @@
   <mat-card-header>
     <mat-card-title>Agenda</mat-card-title>
     @if (presoNaPropriaAgenda) {
-      <mat-card-subtitle>Seus horarios - {{ nomeDoProfissional }}</mat-card-subtitle>
+      <mat-card-subtitle>Seus horários - {{ nomeDoProfissional }}</mat-card-subtitle>
     }
   </mat-card-header>
 
@@ -20,7 +20,7 @@
           <mat-datepicker #seletor />
         </mat-form-field>
 
-        <button mat-icon-button (click)="mudarDia(1)" matTooltip="Proximo dia">
+        <button mat-icon-button (click)="mudarDia(1)" matTooltip="Próximo dia">
           <mat-icon>chevron_right</mat-icon>
         </button>
 
@@ -42,7 +42,7 @@
       @if (podeEditar) {
         <button mat-flat-button (click)="abrirFormulario(null)">
           <mat-icon>add</mat-icon>
-          Marcar horario
+          Marcar horário
         </button>
       }
     </div>
@@ -63,7 +63,7 @@
         <div class="horario" [class]="classeDoStatus(item.status)">
           <div class="hora">
             <strong>{{ apenasHora(item.inicio) }}</strong>
-            <small>ate {{ apenasHora(item.fim) }}</small>
+            <small>até {{ apenasHora(item.fim) }}</small>
           </div>
 
           <div class="detalhes">
@@ -80,7 +80,7 @@
           </div>
 
           @if (podeEditar) {
-            <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Acoes do horario">
+            <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Ações do horário">
               <mat-icon>more_vert</mat-icon>
             </button>
 
@@ -91,7 +91,7 @@
               </button>
               <button mat-menu-item (click)="lancarVenda(item)">
                 <mat-icon>point_of_sale</mat-icon>
-                <span>Lancar venda</span>
+                <span>Lançar venda</span>
               </button>
               <button mat-menu-item (click)="alterarStatus(item, 'CONCLUIDO')">
                 <mat-icon>check_circle</mat-icon>
@@ -99,7 +99,7 @@
               </button>
               <button mat-menu-item (click)="alterarStatus(item, 'FALTOU')">
                 <mat-icon>person_off</mat-icon>
-                <span>Nao apareceu</span>
+                <span>Não apareceu</span>
               </button>
               <button mat-menu-item (click)="abrirFormulario(item)">
                 <mat-icon>edit_calendar</mat-icon>
@@ -116,10 +116,10 @@
     </div>
 
     @if (!carregando() && agendamentos().length === 0) {
-      <p class="vazio">Nenhum horario marcado nesse dia.</p>
+      <p class="vazio">Nenhum horário marcado nesse dia.</p>
     } @else if (!carregando()) {
       <p class="total">
-        {{ agendamentos().length }} horario(s) &middot;
+        {{ agendamentos().length }} horário(s) &middot;
         previsto <strong>{{ totalPrevisto() | currency: 'BRL' }}</strong>
       </p>
     }

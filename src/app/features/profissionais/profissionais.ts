@@ -73,7 +73,7 @@ export class Profissionais {
     if (usuarioId === null) {
       return 'Sem login';
     }
-    return this.nomesDeUsuario().get(usuarioId) ?? 'Usuario ' + usuarioId;
+    return this.nomesDeUsuario().get(usuarioId) ?? 'Usuário ' + usuarioId;
   }
 
   protected abrirFormulario(profissional: Profissional | null): void {

@@ -14,7 +14,7 @@ import { baixarCsv, dataHoraParaCsv, dataParaCsv, numeroParaCsv } from '../../co
 import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
 
 /** Na ordem do backend: 1 = segunda ... 7 = domingo. */
-const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
+const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
 /** Quanto se perde com falta e quando a casa enche. */
 @Component({
@@ -61,7 +61,7 @@ const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
             <span class="detalhe">{{ r.totais.emAberto }} ainda em aberto</span>
           </article>
           <article class="cartao indicador">
-            <span class="rotulo">Concluidos</span>
+            <span class="rotulo">Concluídos</span>
             <strong class="valor">{{ r.totais.concluidos }}</strong>
             <span class="detalhe">atendimentos realizados</span>
           </article>
@@ -72,7 +72,7 @@ const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
               @if (r.totais.taxaDeFalta !== null) {
                 {{ r.totais.taxaDeFalta | number: '1.0-1' }}% de quem deveria ter vindo
               } @else {
-                nenhum horario encerrado ainda
+                nenhum horário encerrado ainda
               }
             </span>
           </article>
@@ -103,7 +103,7 @@ const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
               </div>
             </section>
             <section class="cartao bloco">
-              <h3>Por hora de inicio</h3>
+              <h3>Por hora de início</h3>
               <div class="grafico">
                 @for (c of r.porHora; track c.valor) {
                   <div class="coluna-do-grafico" [matTooltip]="c.quantidade + ' agendamento(s)'">
@@ -118,7 +118,7 @@ const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
 
         <div class="quebras">
           @for (g of [{ titulo: 'Por profissional', itens: r.porProfissional },
-                      { titulo: 'Por servico', itens: r.porServico }]; track g.titulo) {
+                      { titulo: 'Por serviço', itens: r.porServico }]; track g.titulo) {
             <section class="cartao bloco">
               <h3>{{ g.titulo }}</h3>
               <div class="rolagem">
@@ -146,7 +146,7 @@ const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
                 </table>
               </div>
               @if (g.itens.length === 0) {
-                <p class="vazio">Nenhum agendamento no periodo.</p>
+                <p class="vazio">Nenhum agendamento no período.</p>
               }
             </section>
           }
@@ -211,7 +211,7 @@ export class RelatorioAgendaAba {
       error: (falha: HttpErrorResponse) => {
         this.relatorio.set(null);
         this.carregando.set(false);
-        this.erro.set((falha.error as ErroApi | null)?.mensagem ?? 'Nao consegui montar o relatorio.');
+        this.erro.set((falha.error as ErroApi | null)?.mensagem ?? 'Não consegui montar o relatório.');
       },
     });
   }
@@ -224,7 +224,7 @@ export class RelatorioAgendaAba {
 
     const grupo = (titulo: string, itens: RelatorioDaAgenda['porServico']) => ({
       titulo,
-      cabecalho: ['Nome', 'Agendamentos', 'Concluidos', 'Faltas', 'Cancelados'],
+      cabecalho: ['Nome', 'Agendamentos', 'Concluídos', 'Faltas', 'Cancelados'],
       linhas: itens.map((i) => [i.nome, i.agendamentos, i.concluidos, i.faltas, i.cancelados]),
     });
 
@@ -232,21 +232,21 @@ export class RelatorioAgendaAba {
       {
         titulo: `Agenda - ${dataParaCsv(r.de)} a ${dataParaCsv(r.ate)}`
           + (r.profissionalNome ? ` - ${r.profissionalNome}` : ''),
-        cabecalho: ['Inicio', 'Cliente', 'Profissional', 'Servico', 'Situacao'],
+        cabecalho: ['Início', 'Cliente', 'Profissional', 'Serviço', 'Situação'],
         linhas: r.linhas.map((l) => [
           dataHoraParaCsv(l.inicio), l.clienteNome, l.profissionalNome, l.servicoNome, l.status,
         ]),
       },
       {
         titulo: 'Totais',
-        cabecalho: ['Agendamentos', 'Concluidos', 'Em aberto', 'Faltas', 'Cancelados', 'Faltas %', 'Cancelados %'],
+        cabecalho: ['Agendamentos', 'Concluídos', 'Em aberto', 'Faltas', 'Cancelados', 'Faltas %', 'Cancelados %'],
         linhas: [[
           r.totais.agendamentos, r.totais.concluidos, r.totais.emAberto, r.totais.faltas, r.totais.cancelados,
           numeroParaCsv(r.totais.taxaDeFalta, 1), numeroParaCsv(r.totais.taxaDeCancelamento, 1),
         ]],
       },
       grupo('Por profissional', r.porProfissional),
-      grupo('Por servico', r.porServico),
+      grupo('Por serviço', r.porServico),
       {
         titulo: 'Por dia da semana',
         cabecalho: ['Dia', 'Agendamentos'],

@@ -18,6 +18,7 @@ import { mensagemDeErro } from '../../core/util/erro';
 import { DadosDaBaixa, QuitarForm } from '../financeiro/quitar-form';
 import { baixarCsv, dataHoraParaCsv, dataParaCsv, numeroParaCsv } from '../../core/util/csv';
 import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 /** Quanto cada profissional tem a receber de comissao. A conta e toda do backend. */
 @Component({
@@ -25,6 +26,7 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
   imports: [
     CurrencyPipe, DatePipe, DecimalPipe, MatButtonModule, MatFormFieldModule, MatIconModule,
     MatProgressBarModule, MatSelectModule, MatDialogModule, FiltroDePeriodo,
+    RotuloPipe,
   ],
   styleUrl: './relatorios.scss',
   template: `
@@ -59,31 +61,31 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
       @if (relatorio(); as r) {
         <section class="indicadores">
           <article class="cartao indicador">
-            <span class="rotulo">Comissao do periodo</span>
+            <span class="rotulo">Comissão do período</span>
             <strong class="valor">{{ r.totais.comissao | currency: 'BRL' }}</strong>
             <span class="detalhe">em {{ r.totais.vendas }} venda(s)</span>
           </article>
           <article class="cartao indicador">
             <span class="rotulo">Falta pagar</span>
             <strong class="valor">{{ r.totais.aPagar | currency: 'BRL' }}</strong>
-            <span class="detalhe">ja pago: {{ r.totais.pago | currency: 'BRL' }}</span>
+            <span class="detalhe">já pago: {{ r.totais.pago | currency: 'BRL' }}</span>
           </article>
           <article class="cartao indicador">
-            <span class="rotulo">Servicos</span>
+            <span class="rotulo">Serviços</span>
             <strong class="valor">{{ r.totais.servicos | currency: 'BRL' }}</strong>
-            <span class="detalhe">ja sem o desconto</span>
+            <span class="detalhe">já sem o desconto</span>
           </article>
           @if (r.totais.pacotes > 0) {
             <article class="cartao indicador">
               <span class="rotulo">Pelo pacote mensal</span>
               <strong class="valor">{{ r.totais.pacotes | currency: 'BRL' }}</strong>
-              <span class="detalhe">pelo preco de tabela</span>
+              <span class="detalhe">pelo preço de tabela</span>
             </article>
           }
           <article class="cartao indicador">
             <span class="rotulo">Produtos</span>
             <strong class="valor">{{ r.totais.produtos | currency: 'BRL' }}</strong>
-            <span class="detalhe">ja sem o desconto</span>
+            <span class="detalhe">já sem o desconto</span>
           </article>
         </section>
 
@@ -95,10 +97,10 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
                 <tr>
                   <th>Profissional</th>
                   <th class="numero">Vendas</th>
-                  <th class="numero">Servicos</th>
+                  <th class="numero">Serviços</th>
                   <th class="numero">Pacotes</th>
                   <th class="numero">Produtos</th>
-                  <th class="numero">Comissao</th>
+                  <th class="numero">Comissão</th>
                   <th class="numero">Falta pagar</th>
                   <th></th>
                 </tr>
@@ -126,7 +128,7 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
             </table>
           </div>
           @if (r.porProfissional.length === 0) {
-            <p class="vazio">Nenhuma venda no periodo escolhido.</p>
+            <p class="vazio">Nenhuma venda no período escolhido.</p>
           }
         </section>
 
@@ -138,7 +140,7 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
                 <thead>
                   <tr>
                     <th>Profissional</th>
-                    <th>Periodo</th>
+                    <th>Período</th>
                     <th>Pago em</th>
                     <th class="numero">Vendas</th>
                     <th class="numero">Valor</th>
@@ -155,7 +157,7 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
                           Desfeito
                         } @else {
                           {{ a.dataPagamento | date: 'dd/MM/yyyy' }}
-                          <small class="fraco">{{ a.formaPagamento }}</small>
+                          <small class="fraco">{{ a.formaPagamento | rotulo }}</small>
                         }
                       </td>
                       <td class="numero">{{ a.quantidadeVendas }}</td>
@@ -184,10 +186,10 @@ import { FiltroDePeriodo, Periodo, mesCorrente } from './filtro-de-periodo';
                     <th>Data</th>
                     <th>Cliente</th>
                     <th>Profissional</th>
-                    <th class="numero">Servicos</th>
+                    <th class="numero">Serviços</th>
                     <th class="numero">Pacote</th>
                     <th class="numero">Produtos</th>
-                    <th class="numero">Comissao</th>
+                    <th class="numero">Comissão</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -268,7 +270,7 @@ export class RelatorioComissoesAba {
     // Guarda o periodo da tela: e o que a pessoa esta vendo que ela esta pagando.
     const { de, ate } = this.relatorio()!;
     const dados: DadosDaBaixa = {
-      titulo: 'Pagar comissao de ' + nome,
+      titulo: 'Pagar comissão de ' + nome,
       valor,
       vencimento: null,
       valorFixo: true,
@@ -283,7 +285,7 @@ export class RelatorioComissoesAba {
       .afterClosed()
       .subscribe((acerto?: AcertoDeComissao) => {
         if (acerto) {
-          this.aviso.open('Comissao paga', 'Fechar', { duration: 3000 });
+          this.aviso.open('Comissão paga', 'Fechar', { duration: 3000 });
           this.carregar();
         }
       });
@@ -292,7 +294,7 @@ export class RelatorioComissoesAba {
   protected desfazer(acerto: AcertoDeComissao): void {
     confirmar(this.dialog, {
       titulo: 'Desfazer acerto',
-      texto: 'As vendas voltam a ficar com a comissao em aberto e o pagamento sai do Financeiro.',
+      texto: 'As vendas voltam a ficar com a comissão em aberto e o pagamento sai do Financeiro.',
       botao: 'Desfazer',
     }).subscribe(() => this.acertoService.desfazer(acerto.id).subscribe({
       next: () => {
@@ -300,7 +302,7 @@ export class RelatorioComissoesAba {
         this.carregar();
       },
       error: (falha: HttpErrorResponse) =>
-        this.aviso.open(mensagemDeErro(falha, 'Nao consegui desfazer.'), 'Fechar', { duration: 8000 }),
+        this.aviso.open(mensagemDeErro(falha, 'Não consegui desfazer.'), 'Fechar', { duration: 8000 }),
     }));
   }
 
@@ -319,7 +321,7 @@ export class RelatorioComissoesAba {
       error: (falha: HttpErrorResponse) => {
         this.relatorio.set(null);
         this.carregando.set(false);
-        this.erro.set(mensagemDeErro(falha, 'Nao consegui montar o relatorio.'));
+        this.erro.set(mensagemDeErro(falha, 'Não consegui montar o relatório.'));
       },
     });
   }
@@ -332,8 +334,8 @@ export class RelatorioComissoesAba {
 
     baixarCsv(`comissoes-${r.de}-a-${r.ate}.csv`, [
       {
-        titulo: `Comissoes - ${dataParaCsv(r.de)} a ${dataParaCsv(r.ate)}`,
-        cabecalho: ['Profissional', 'Vendas', 'Servicos', 'Pacotes', 'Produtos', 'Comissao', 'Pago', 'Falta pagar'],
+        titulo: `Comissões - ${dataParaCsv(r.de)} a ${dataParaCsv(r.ate)}`,
+        cabecalho: ['Profissional', 'Vendas', 'Serviços', 'Pacotes', 'Produtos', 'Comissão', 'Pago', 'Falta pagar'],
         linhas: r.porProfissional.map((p) => [
           p.nome, p.resumo.vendas, numeroParaCsv(p.resumo.servicos), numeroParaCsv(p.resumo.pacotes),
           numeroParaCsv(p.resumo.produtos), numeroParaCsv(p.resumo.comissao),
@@ -342,8 +344,8 @@ export class RelatorioComissoesAba {
       },
       {
         titulo: 'Venda a venda',
-        cabecalho: ['Venda', 'Data', 'Cliente', 'Profissional', 'Servicos', 'Pacote', '% servico',
-                    'Produtos', '% produto', 'Comissao', 'Situacao'],
+        cabecalho: ['Venda', 'Data', 'Cliente', 'Profissional', 'Serviços', 'Pacote', '% serviço',
+                    'Produtos', '% produto', 'Comissão', 'Situação'],
         linhas: r.linhas.map((l) => [
           l.vendaId, dataHoraParaCsv(l.dataHora), l.clienteNome ?? 'Avulso', l.profissionalNome,
           numeroParaCsv(l.servicos), numeroParaCsv(l.pacotes), numeroParaCsv(l.percentualServico),

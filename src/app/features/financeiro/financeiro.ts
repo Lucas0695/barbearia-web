@@ -23,6 +23,7 @@ import { paraDataIso } from '../../core/util/data';
 import { ContaForm } from './conta-form';
 import { mensagemDeErro } from '../../core/util/erro';
 import { DadosDaBaixa, QuitarForm } from './quitar-form';
+import { RotuloPipe } from '../../core/util/rotulo';
 
 /**
  * Contas a pagar e a receber do mes, com o fechamento em cima.
@@ -38,6 +39,7 @@ import { DadosDaBaixa, QuitarForm } from './quitar-form';
     MatIconModule, MatFormFieldModule, MatInputModule, MatSelectModule,
     MatDatepickerModule, MatProgressBarModule, MatMenuModule, MatTooltipModule,
     MatDialogModule,
+    RotuloPipe,
   ],
   templateUrl: './financeiro.html',
   styleUrl: './financeiro.scss',
@@ -156,7 +158,7 @@ export class Financeiro {
   /** Ex: conta de comissao so se desfaz pelo acerto. Os outros erros o interceptor ja mostra. */
   private recusado(falha: HttpErrorResponse): void {
     if (falha.status === 400 || falha.status === 409) {
-      this.aviso.open(mensagemDeErro(falha, 'Nao consegui.'), 'Fechar', { duration: 8000 });
+      this.aviso.open(mensagemDeErro(falha, 'Não consegui.'), 'Fechar', { duration: 8000 });
     }
   }
 

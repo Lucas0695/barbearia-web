@@ -8,15 +8,18 @@ import { MatInputModule } from '@angular/material/input';
 
 import { ErroApi, Servico } from '../../core/models/api.models';
 import { ServicoRequest, ServicoService } from '../../core/api/servico.service';
+import { mostrarPendencias } from '../../core/util/pendencias';
+import { MascaraDinheiro } from '../../core/util/mascara-dinheiro';
 
 /** Cadastro e edicao de servico. Recebe o servico a editar, ou null para novo. */
 @Component({
   selector: 'app-servico-form',
   imports: [
     ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule,
+    MascaraDinheiro,
   ],
   template: `
-    <h2 mat-dialog-title>{{ servico ? 'Editar servico' : 'Novo servico' }}</h2>
+    <h2 mat-dialog-title>{{ servico ? 'Editar serviço' : 'Novo serviço' }}</h2>
 
     <mat-dialog-content>
       <form [formGroup]="formulario" class="campos">
@@ -29,22 +32,22 @@ import { ServicoRequest, ServicoService } from '../../core/api/servico.service';
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Descricao</mat-label>
+          <mat-label>Descrição</mat-label>
           <input matInput formControlName="descricao" />
         </mat-form-field>
 
         <div class="lado-a-lado">
           <mat-form-field appearance="outline">
-            <mat-label>Preco</mat-label>
+            <mat-label>Preço</mat-label>
             <span matTextPrefix>R$&nbsp;</span>
-            <input matInput type="number" step="0.01" min="0" formControlName="preco" />
+            <input matInput appDinheiro formControlName="preco" />
             @if (formulario.controls.preco.touched && formulario.controls.preco.invalid) {
-              <mat-error>Informe um preco valido</mat-error>
+              <mat-error>Informe um preço válido</mat-error>
             }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Duracao</mat-label>
+            <mat-label>Duração</mat-label>
             <input matInput type="number" step="5" min="1" formControlName="duracaoMinutos" />
             <span matTextSuffix>min</span>
             @if (formulario.controls.duracaoMinutos.touched && formulario.controls.duracaoMinutos.invalid) {
@@ -53,7 +56,7 @@ import { ServicoRequest, ServicoService } from '../../core/api/servico.service';
           </mat-form-field>
         </div>
 
-        <p class="dica">A duracao e o que a Agenda usa para calcular o fim do horario.</p>
+        <p class="dica">A duração é o que a Agenda usa para calcular o fim do horário.</p>
 
         @if (erro()) {
           <p class="erro" role="alert">{{ erro() }}</p>
@@ -116,7 +119,7 @@ export class ServicoForm {
 
   protected salvar(): void {
     if (this.formulario.invalid) {
-      this.formulario.markAllAsTouched();
+      mostrarPendencias(this.formulario);
       return;
     }
 
@@ -141,7 +144,7 @@ export class ServicoForm {
         this.salvando.set(false);
         // O 409 de nome repetido merece aparecer no formulario, nao so num toast.
         const corpoDoErro = falha.error as ErroApi | null;
-        this.erro.set(corpoDoErro?.mensagem ?? 'Nao consegui salvar.');
+        this.erro.set(corpoDoErro?.mensagem ?? 'Não consegui salvar.');
       },
     });
   }
