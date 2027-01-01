@@ -281,6 +281,18 @@ Com o backend no ar, `npm run celular` sobe as telas na porta 4300 para a rede l
 mesmo Wi-Fi, abra `http://IP-DO-NOTEBOOK:4300`. O `proxy.celular.mjs` repassa `/api` para o backend, entao
 nao e preciso mexer no CORS. O firewall do Windows precisa liberar a porta 4300 em redes privadas.
 
+## Publicar no Render
+
+*Static Site*, gratis e sem dormir:
+
+| Campo | Valor |
+| --- | --- |
+| Build Command | `npm ci && npm run build` |
+| Publish Directory | `dist/barbearia-web/browser` |
+| Redirects/Rewrites | `/*` para `/index.html`, acao **Rewrite** (sem isso, atualizar a pagina da 404) |
+
+O endereco do backend fica em `src/environments/environment.ts`, e o destas telas entra no `CORS_ORIGENS` de la.
+
 ## Configuracao por ambiente
 
 `src/environments/environment.development.ts` aponta para `http://localhost:8080`.

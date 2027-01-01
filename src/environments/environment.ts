@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  // Trocado no deploy da Fase 10 pelo dominio da API no Render.
-  apiUrl: 'https://barbearia-api.onrender.com',
+  // Endereco do backend no Render. Se o nome ja estiver em uso, o Render da outro: troque aqui.
+  apiUrl: 'https://lsa-barber-api.onrender.com',
 };
